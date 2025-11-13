@@ -12,12 +12,40 @@ import pytest
 
 # Add project root to path for imports
 project_root = Path(__file__).parent.parent
-sys.path.insert(0, str(project_root))
+if str(project_root) not in sys.path:
+    sys.path.insert(0, str(project_root))
 
-from scripts.profiling.profile_batch_sizes import BatchSizeProfiler, load_test_data
-from scripts.profiling.profile_memory import MemoryProfiler
-from scripts.profiling.profile_text_lengths import TextLengthProfiler
+# Add scripts/profiling directory for direct imports
+profiling_dir = project_root / "scripts" / "profiling"
+if str(profiling_dir) not in sys.path:
+    sys.path.insert(0, str(profiling_dir))
+
+# Try to import - skip all tests if profiling modules not available
+try:
+    from scripts.profiling.profile_batch_sizes import BatchSizeProfiler, load_test_data
+    from scripts.profiling.profile_memory import MemoryProfiler
+    from scripts.profiling.profile_text_lengths import TextLengthProfiler
+    PROFILING_MODULES_AVAILABLE = True
+except ImportError:
+    # If running in Docker, try direct import
+    import os
+    profiling_path = "/app/scripts/profiling"
+    if os.path.exists(profiling_path) and profiling_path not in sys.path:
+        sys.path.insert(0, profiling_path)
+    try:
+        from profile_batch_sizes import BatchSizeProfiler, load_test_data
+        from profile_memory import MemoryProfiler
+        from profile_text_lengths import TextLengthProfiler
+        PROFILING_MODULES_AVAILABLE = True
+    except ImportError:
+        # Skip all tests if profiling modules not available (e.g., in Docker without scripts mount)
+        PROFILING_MODULES_AVAILABLE = False
+
 from truthgraph.services.ml.embedding_service import EmbeddingService
+
+pytestmark = pytest.mark.skipif(
+    not PROFILING_MODULES_AVAILABLE, reason="profiling modules not available (scripts directory not mounted)"
+)
 
 
 class TestBatchSizeProfiler:

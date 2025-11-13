@@ -87,6 +87,11 @@ testpaths = ["tests"]
 python_files = "test_*.py"
 python_functions = "test_*"
 asyncio_mode = "auto"
+markers = [
+    "performance: marks tests as performance tests (deselect with '-m \"not performance\"')",
+    "load: marks tests as load tests (long-running, deselect with '-m \"not load\"')",
+    "benchmark: marks tests as benchmark tests (deselect with '-m \"not benchmark\"')",
+]
 
 [tool.mypy]
 python_version = "3.12"

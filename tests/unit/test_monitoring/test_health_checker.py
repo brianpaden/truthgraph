@@ -313,7 +313,7 @@ class TestHealthChecker:
         checker = HealthChecker()
 
         async def very_slow_check():
-            await asyncio.sleep(10)  # Very slow
+            await asyncio.sleep(2)  # Slow enough to trigger timeout but within pytest limits
             return (HealthStatus.HEALTHY, "Should timeout")
 
         checks = {"slow_service": very_slow_check}

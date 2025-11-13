@@ -10,7 +10,7 @@ from datetime import datetime
 from enum import Enum
 from typing import Literal
 
-from pydantic import BaseModel, Field
+from pydantic import BaseModel, ConfigDict, Field
 
 
 class MetricType(str, Enum):
@@ -87,16 +87,15 @@ class HealthResponse(BaseModel):
     timestamp: datetime = Field(default_factory=datetime.now)
     uptime_seconds: int = Field(ge=0, description="Uptime in seconds")
 
-    class Config:
-        """Pydantic configuration."""
-
-        json_schema_extra = {
+    model_config = ConfigDict(
+        json_schema_extra={
             "example": {
                 "status": "healthy",
                 "timestamp": "2024-11-09T10:30:00Z",
                 "uptime_seconds": 3600,
             }
         }
+    )
 
 
 class ServiceHealth(BaseModel):
@@ -124,16 +123,15 @@ class ServiceHealth(BaseModel):
         default=None, ge=0, description="Check duration in milliseconds"
     )
 
-    class Config:
-        """Pydantic configuration."""
-
-        json_schema_extra = {
+    model_config = ConfigDict(
+        json_schema_extra={
             "example": {
                 "status": "healthy",
                 "message": "Connected to PostgreSQL",
                 "response_time_ms": 15,
             }
         }
+    )
 
 
 class DetailedHealthResponse(BaseModel):
@@ -167,10 +165,8 @@ class DetailedHealthResponse(BaseModel):
         default_factory=dict, description="Individual service health status"
     )
 
-    class Config:
-        """Pydantic configuration."""
-
-        json_schema_extra = {
+    model_config = ConfigDict(
+        json_schema_extra={
             "example": {
                 "status": "healthy",
                 "timestamp": "2024-11-09T10:30:00Z",
@@ -189,3 +185,4 @@ class DetailedHealthResponse(BaseModel):
                 },
             }
         }
+    )

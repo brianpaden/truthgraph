@@ -10,3 +10,7 @@ def pytest_configure(config):
     config.addinivalue_line(
         "markers", "slow: marks tests as slow (deselect with '-m \"not slow\"')"
     )
+    config.addinivalue_line(
+        "markers",
+        "category: marks tests with specific category for accuracy testing (e.g., @pytest.mark.category('health'))",
+    )

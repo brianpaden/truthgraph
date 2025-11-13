@@ -222,14 +222,14 @@ tasks:
   # ============================================================================
 
   test:
-    desc: Run all tests (requires Docker containers running)
+    desc: Run all tests excluding performance/load/benchmark tests (requires Docker containers running)
     cmds:
-      - docker-compose exec api python -m pytest tests -n auto --timeout 60 -s --tb=no --disable-warnings
+      - docker-compose exec api python -m pytest tests -m "not performance and not load and not benchmark" -n auto --timeout 60 -s --tb=no --disable-warnings
 
   test:local:
-    desc: Run all tests locally with uv (no Docker required)
+    desc: Run all tests locally excluding performance/load/benchmark tests (no Docker required)
     cmds:
-      - '{{.PYTEST}} tests -n auto --timeout 60 -s --tb=no --disable-warnings'
+      - '{{.PYTEST}} tests -m "not performance and not load and not benchmark" -n auto --timeout 60 -s --tb=no --disable-warnings'
 
   test:collect:
     desc: Collect all tests (requires Docker containers running)
@@ -313,6 +313,21 @@ tasks:
         ignore_error: true
       # Run coverage in Docker container
       - docker-compose exec api python -m pytest tests/unit/test_monitoring/ -v --cov=truthgraph.monitoring --cov-report=term --cov-report=html:htmlcov/monitoring
+
+  test:performance:
+    desc: Run performance tests (no timeout, may take several minutes)
+    cmds:
+      - docker-compose exec api python -m pytest tests -m "performance" -v --tb=short
+
+  test:load:
+    desc: Run load tests (may take 5-10 minutes, tests up to 90 seconds each)
+    cmds:
+      - docker-compose exec api python -m pytest tests -m "load" -v --tb=short --timeout=120
+
+  test:benchmark:
+    desc: Run benchmark tests (quick performance benchmarks)
+    cmds:
+      - docker-compose exec api python -m pytest tests -m "benchmark" -v --tb=short
 
   # ============================================================================
   # ML Service Tasks

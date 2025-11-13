@@ -27,18 +27,63 @@ def client():
 
 
 @pytest.fixture
-def clear_verification_storage():
-    """Clear in-memory verification storage before each test."""
-    from truthgraph.api.handlers.verification_handlers import (
-        verification_results,
-        verification_tasks,
-    )
+def mock_db_session():
+    """Mock database session to avoid database dependency."""
+    from unittest.mock import MagicMock
+    from uuid import uuid4
 
-    verification_tasks.clear()
-    verification_results.clear()
-    yield
-    verification_tasks.clear()
-    verification_results.clear()
+    mock_session = MagicMock()
+    mock_claim = MagicMock()
+    mock_claim.id = uuid4()
+    mock_claim.text = "Test claim"
+
+    # Mock query chain
+    mock_query = MagicMock()
+    mock_filter = MagicMock()
+    mock_filter.first.return_value = None  # No existing claim by default
+    mock_query.filter.return_value = mock_filter
+    mock_session.query.return_value = mock_query
+
+    # Mock add/commit/refresh
+    mock_session.add.return_value = None
+    mock_session.commit.return_value = None
+    mock_session.refresh.side_effect = lambda obj: setattr(obj, 'id', uuid4())
+
+    return mock_session
+
+
+@pytest.fixture(autouse=True)
+def clear_verification_storage(mock_db_session):
+    """Clear in-memory verification storage before each test and mock database."""
+    from truthgraph.workers.task_queue import get_task_queue
+    from unittest.mock import patch
+    import asyncio
+
+    # Get task queue and clear any existing tasks/results
+    task_queue = get_task_queue()
+
+    # Clear task metadata and results before test (sync - don't await)
+    task_queue.tasks.clear()
+    # Use asyncio.run for the async clear method
+    try:
+        loop = asyncio.get_event_loop()
+        if loop.is_closed():
+            loop = asyncio.new_event_loop()
+            asyncio.set_event_loop(loop)
+    except RuntimeError:
+        loop = asyncio.new_event_loop()
+        asyncio.set_event_loop(loop)
+
+    loop.run_until_complete(task_queue.storage.clear())
+
+    # Patch database session dependency
+    with patch('truthgraph.db.get_db') as mock_get_db:
+        mock_get_db.return_value = iter([mock_db_session])
+        yield
+
+    # Clear task metadata and results after test
+    task_queue.tasks.clear()
+    loop.run_until_complete(task_queue.storage.clear())
 
 
 class TestVerifyEndpoint:
@@ -214,35 +259,39 @@ class TestVerdictEndpoint:
         """Test that verdict endpoint returns 202 for pending verification."""
         from datetime import UTC, datetime
 
-        from truthgraph.api.handlers.verification_handlers import verification_tasks
-        from truthgraph.api.schemas.verification import TaskStatus
+        from truthgraph.workers.task_queue import get_task_queue
+        from truthgraph.workers.task_status import TaskMetadata, TaskState
 
-        # Manually add a pending task
-        task_status = TaskStatus(
+        # Get task queue and manually add a pending task
+        task_queue = get_task_queue()
+
+        task_metadata = TaskMetadata(
             task_id="task_pending_001",
-            status="pending",
+            claim_id="test_claim_pending",
+            claim_text="Test pending claim",
+            state=TaskState.PENDING,
             created_at=datetime.now(UTC),
-            progress_percentage=0,
         )
-        verification_tasks["task_pending_001"] = task_status
+        task_queue.tasks["task_pending_001"] = task_metadata
 
         response = client.get("/api/v1/verdicts/test_claim_pending")
 
         # Should return 202 or 404 depending on whether task is found
         assert response.status_code in [status.HTTP_202_ACCEPTED, status.HTTP_404_NOT_FOUND]
 
-    @pytest.mark.asyncio
-    async def test_verdict_endpoint_returns_result_when_complete(
+    def test_verdict_endpoint_returns_result_when_complete(
         self, client, clear_verification_storage
     ):
         """Test that verdict endpoint returns result when verification is complete."""
         from datetime import UTC, datetime
 
-        from truthgraph.api.handlers.verification_handlers import verification_results
+        from truthgraph.workers.task_queue import get_task_queue
         from truthgraph.api.schemas.evidence import EvidenceItem
         from truthgraph.api.schemas.verification import VerificationResult
 
-        # Manually add a completed result
+        # Get task queue and manually add a completed result
+        task_queue = get_task_queue()
+
         result = VerificationResult(
             claim_id="test_claim_complete",
             claim_text="The Earth is round",
@@ -265,7 +314,8 @@ class TestVerdictEndpoint:
             processing_time_ms=1500,
             corpus_ids_searched=None,
         )
-        verification_results["test_claim_complete"] = result
+        # Store result synchronously
+        asyncio.run(task_queue.storage.store_result("test_claim_complete", result))
 
         response = client.get("/api/v1/verdicts/test_claim_complete")
 
@@ -282,8 +332,7 @@ class TestVerdictEndpoint:
 class TestVerificationWorkflow:
     """Integration tests for complete verification workflow."""
 
-    @pytest.mark.asyncio
-    async def test_complete_verification_workflow(self, client, clear_verification_storage):
+    def test_complete_verification_workflow(self, client, clear_verification_storage):
         """Test complete workflow from verification to verdict retrieval."""
         # Step 1: Trigger verification
         request_data = {
@@ -306,7 +355,7 @@ class TestVerificationWorkflow:
         assert task_id is not None
 
         # Step 2: Wait a bit for processing (in real scenario, would poll)
-        await asyncio.sleep(0.5)
+        time.sleep(0.5)
 
         # Step 3: Try to get verdict (may still be processing or complete)
         verdict_response = client.get("/api/v1/verdicts/workflow_claim_001")
@@ -324,8 +373,7 @@ class TestVerificationWorkflow:
             assert "verdict" in verdict_data
             assert "confidence" in verdict_data
 
-    @pytest.mark.asyncio
-    async def test_multiple_concurrent_verifications(self, client, clear_verification_storage):
+    def test_multiple_concurrent_verifications(self, client, clear_verification_storage):
         """Test handling multiple concurrent verification requests."""
         claims = [
             {
@@ -356,10 +404,12 @@ class TestVerificationWorkflow:
         """Test that verifying the same claim twice returns existing result."""
         from datetime import UTC, datetime
 
-        from truthgraph.api.handlers.verification_handlers import verification_results
+        from truthgraph.workers.task_queue import get_task_queue
         from truthgraph.api.schemas.verification import VerificationResult
 
-        # Add existing result
+        # Get task queue and add existing result
+        task_queue = get_task_queue()
+
         existing_result = VerificationResult(
             claim_id="duplicate_claim",
             claim_text="Test claim for duplication",
@@ -371,7 +421,8 @@ class TestVerificationWorkflow:
             processing_time_ms=1000,
             corpus_ids_searched=None,
         )
-        verification_results["duplicate_claim"] = existing_result
+        # Store result synchronously
+        asyncio.run(task_queue.storage.store_result("duplicate_claim", existing_result))
 
         # Try to verify again
         request_data = {

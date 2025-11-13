@@ -450,6 +450,7 @@ async def mock_nli_request() -> float:
 # ===== Performance Tests =====
 
 
+@pytest.mark.load
 class TestLoadTesting:
     """Load tests for verification pipeline."""
 
@@ -538,6 +539,7 @@ class TestLoadTesting:
         assert result.latencies.mean_ms < 2000  # Mean under 2s
 
 
+@pytest.mark.performance
 class TestEmbeddingPerformance:
     """Performance tests for embedding service."""
 
@@ -569,6 +571,7 @@ class TestEmbeddingPerformance:
         assert True
 
 
+@pytest.mark.performance
 class TestNLIInferencePerformance:
     """Performance tests for NLI inference."""
 
@@ -609,6 +612,7 @@ class TestNLIInferencePerformance:
         assert True
 
 
+@pytest.mark.performance
 class TestSearchPerformance:
     """Performance tests for search operations."""
 
@@ -639,6 +643,7 @@ class TestSearchPerformance:
         assert True
 
 
+@pytest.mark.performance
 class TestEndToEndPerformance:
     """End-to-end performance tests."""
 
@@ -694,6 +699,7 @@ class TestEndToEndPerformance:
 # ===== Stress Tests =====
 
 
+@pytest.mark.performance
 class TestStressConditions:
     """Stress tests for extreme conditions."""
 

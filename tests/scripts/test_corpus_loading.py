@@ -17,11 +17,35 @@ from pathlib import Path
 
 import pytest
 
-sys.path.insert(0, str(Path(__file__).parent.parent.parent / "scripts"))
+# Add scripts directory to path for imports
+scripts_dir = Path(__file__).parent.parent.parent / "scripts"
+if str(scripts_dir) not in sys.path:
+    sys.path.insert(0, str(scripts_dir))
 
-from corpus_loaders import get_loader
-from corpus_loaders.csv_loader import CSVCorpusLoader
-from corpus_loaders.json_loader import JSONCorpusLoader
+# Try to import - skip all tests if corpus_loaders not available
+try:
+    from corpus_loaders import get_loader
+    from corpus_loaders.csv_loader import CSVCorpusLoader
+    from corpus_loaders.json_loader import JSONCorpusLoader
+    CORPUS_LOADERS_AVAILABLE = True
+except ImportError:
+    # If running in Docker, try absolute import
+    import os
+    script_path = "/app/scripts"
+    if os.path.exists(script_path) and script_path not in sys.path:
+        sys.path.insert(0, script_path)
+    try:
+        from corpus_loaders import get_loader
+        from corpus_loaders.csv_loader import CSVCorpusLoader
+        from corpus_loaders.json_loader import JSONCorpusLoader
+        CORPUS_LOADERS_AVAILABLE = True
+    except ImportError:
+        # Skip all tests if corpus_loaders not available (e.g., in Docker without scripts mount)
+        CORPUS_LOADERS_AVAILABLE = False
+
+pytestmark = pytest.mark.skipif(
+    not CORPUS_LOADERS_AVAILABLE, reason="corpus_loaders not available (scripts directory not mounted)"
+)
 
 
 class TestBaseCorpusLoader:
