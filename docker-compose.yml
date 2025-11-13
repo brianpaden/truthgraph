@@ -86,6 +86,10 @@ services:
 
       # Mount tests directory for running tests in Docker
       - ./tests:/app/tests:ro
+
+      # Mount pytest configuration
+      - ./pytest.ini:/app/pytest.ini:ro
+      - ./pyproject.toml:/app/pyproject.toml:ro
     ports:
       - "${API_PORT:-8000}:8000"
     depends_on:
