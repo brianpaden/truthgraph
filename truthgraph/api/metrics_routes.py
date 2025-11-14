@@ -358,3 +358,320 @@ async def metrics_list(
         return {
             "error": str(e),
         }
+
+
+# Dashboard-specific API endpoints
+
+
+@router.get(
+    "/metrics/api",
+    summary="API metrics for dashboard",
+    description="Get API request metrics including rate, response times, and error rate.",
+)
+async def metrics_api(
+    request: Request,
+    collector: MetricsCollector = Depends(get_metrics_collector),
+) -> dict[str, Any]:
+    """Get API metrics for monitoring dashboard.
+
+    Returns:
+        Dictionary with API metrics and time-series data.
+    """
+    try:
+        # Define API-related metrics
+        api_metrics = [
+            "api.requests.total",
+            "api.requests.in_progress",
+            "api.response.time_ms",
+            "api.requests.errors",
+            "api.requests.success",
+        ]
+
+        metrics_data = {}
+        timeseries_data = {}
+
+        # Get current values and historical data
+        for metric_name in api_metrics:
+            latest = await collector.store.get_latest(metric_name)
+            if latest:
+                metrics_data[metric_name] = {
+                    "value": latest.value,
+                    "timestamp": latest.timestamp,
+                }
+
+                # Get last hour of data
+                history = await collector.store.get_metrics_range(metric_name, 3600)
+                timeseries_data[metric_name] = [
+                    {"timestamp": v.timestamp, "value": v.value} for v in history
+                ]
+
+        # Calculate derived metrics
+        total_requests = metrics_data.get("api.requests.total", {}).get("value", 0)
+        errors = metrics_data.get("api.requests.errors", {}).get("value", 0)
+        error_rate = (errors / total_requests * 100) if total_requests > 0 else 0
+
+        return {
+            "current": metrics_data,
+            "timeseries": timeseries_data,
+            "derived": {
+                "error_rate_percent": round(error_rate, 2),
+                "success_rate_percent": round(100 - error_rate, 2),
+            },
+            "timestamp": time.time(),
+        }
+
+    except Exception as e:
+        logger.error(f"Error fetching API metrics: {e}", exc_info=True)
+        return {"error": str(e), "timestamp": time.time()}
+
+
+@router.get(
+    "/metrics/containers",
+    summary="Container metrics for dashboard",
+    description="Get Docker container resource metrics (CPU, memory, network).",
+)
+async def metrics_containers(
+    request: Request,
+    collector: MetricsCollector = Depends(get_metrics_collector),
+) -> dict[str, Any]:
+    """Get container metrics for monitoring dashboard.
+
+    Returns:
+        Dictionary with container resource metrics.
+    """
+    try:
+        # Define container-related metrics
+        container_metrics = [
+            "container.cpu.percent",
+            "container.memory.usage_mb",
+            "container.memory.limit_mb",
+            "container.memory.percent",
+            "container.network.rx_bytes",
+            "container.network.tx_bytes",
+            "container.io.read_bytes",
+            "container.io.write_bytes",
+        ]
+
+        metrics_data = {}
+        timeseries_data = {}
+
+        # Get current values and historical data
+        for metric_name in container_metrics:
+            latest = await collector.store.get_latest(metric_name)
+            if latest:
+                metrics_data[metric_name] = {
+                    "value": latest.value,
+                    "timestamp": latest.timestamp,
+                    "labels": latest.labels,
+                }
+
+                # Get last hour of data
+                history = await collector.store.get_metrics_range(metric_name, 3600)
+                timeseries_data[metric_name] = [
+                    {"timestamp": v.timestamp, "value": v.value, "labels": v.labels} for v in history
+                ]
+
+        return {
+            "current": metrics_data,
+            "timeseries": timeseries_data,
+            "timestamp": time.time(),
+        }
+
+    except Exception as e:
+        logger.error(f"Error fetching container metrics: {e}", exc_info=True)
+        return {"error": str(e), "timestamp": time.time()}
+
+
+@router.get(
+    "/metrics/workers",
+    summary="Worker pool metrics for dashboard",
+    description="Get worker pool status, queue depth, and throughput.",
+)
+async def metrics_workers(
+    request: Request,
+    collector: MetricsCollector = Depends(get_metrics_collector),
+) -> dict[str, Any]:
+    """Get worker pool metrics for monitoring dashboard.
+
+    Returns:
+        Dictionary with worker pool metrics.
+    """
+    try:
+        # Define worker-related metrics
+        worker_metrics = [
+            "workers.active",
+            "workers.idle",
+            "workers.total",
+            "queue.depth",
+            "queue.pending_tasks",
+            "task.completed",
+            "task.failed",
+            "task.processing_time_ms",
+        ]
+
+        metrics_data = {}
+        timeseries_data = {}
+
+        # Get current values and historical data
+        for metric_name in worker_metrics:
+            latest = await collector.store.get_latest(metric_name)
+            if latest:
+                metrics_data[metric_name] = {
+                    "value": latest.value,
+                    "timestamp": latest.timestamp,
+                }
+
+                # Get last hour of data
+                history = await collector.store.get_metrics_range(metric_name, 3600)
+                timeseries_data[metric_name] = [
+                    {"timestamp": v.timestamp, "value": v.value} for v in history
+                ]
+
+        # Calculate derived metrics
+        total_tasks = metrics_data.get("task.completed", {}).get("value", 0) + metrics_data.get(
+            "task.failed", {}
+        ).get("value", 0)
+        failed_tasks = metrics_data.get("task.failed", {}).get("value", 0)
+        failure_rate = (failed_tasks / total_tasks * 100) if total_tasks > 0 else 0
+
+        return {
+            "current": metrics_data,
+            "timeseries": timeseries_data,
+            "derived": {
+                "total_tasks": total_tasks,
+                "failure_rate_percent": round(failure_rate, 2),
+                "success_rate_percent": round(100 - failure_rate, 2),
+            },
+            "timestamp": time.time(),
+        }
+
+    except Exception as e:
+        logger.error(f"Error fetching worker metrics: {e}", exc_info=True)
+        return {"error": str(e), "timestamp": time.time()}
+
+
+@router.get(
+    "/metrics/database",
+    summary="Database metrics for dashboard",
+    description="Get database connection pool and query latency metrics.",
+)
+async def metrics_database(
+    request: Request,
+    collector: MetricsCollector = Depends(get_metrics_collector),
+) -> dict[str, Any]:
+    """Get database metrics for monitoring dashboard.
+
+    Returns:
+        Dictionary with database metrics.
+    """
+    try:
+        # Define database-related metrics
+        db_metrics = [
+            "db.connection.pool.size",
+            "db.connection.pool.active",
+            "db.connection.pool.idle",
+            "db.query.duration_ms",
+            "db.queries.total",
+            "db.queries.errors",
+        ]
+
+        metrics_data = {}
+        timeseries_data = {}
+
+        # Get current values and historical data
+        for metric_name in db_metrics:
+            latest = await collector.store.get_latest(metric_name)
+            if latest:
+                metrics_data[metric_name] = {
+                    "value": latest.value,
+                    "timestamp": latest.timestamp,
+                }
+
+                # Get last hour of data
+                history = await collector.store.get_metrics_range(metric_name, 3600)
+                timeseries_data[metric_name] = [
+                    {"timestamp": v.timestamp, "value": v.value} for v in history
+                ]
+
+        return {
+            "current": metrics_data,
+            "timeseries": timeseries_data,
+            "timestamp": time.time(),
+        }
+
+    except Exception as e:
+        logger.error(f"Error fetching database metrics: {e}", exc_info=True)
+        return {"error": str(e), "timestamp": time.time()}
+
+
+@router.get(
+    "/metrics/ml",
+    summary="ML pipeline metrics for dashboard",
+    description="Get ML service metrics including embedding and NLI latency, cache hit rates.",
+)
+async def metrics_ml(
+    request: Request,
+    collector: MetricsCollector = Depends(get_metrics_collector),
+) -> dict[str, Any]:
+    """Get ML pipeline metrics for monitoring dashboard.
+
+    Returns:
+        Dictionary with ML pipeline metrics.
+    """
+    try:
+        # Define ML-related metrics
+        ml_metrics = [
+            "ml.embedding.latency_ms",
+            "ml.embedding.requests.total",
+            "ml.embedding.cache.hits",
+            "ml.embedding.cache.misses",
+            "ml.nli.latency_ms",
+            "ml.nli.requests.total",
+            "ml.nli.cache.hits",
+            "ml.nli.cache.misses",
+        ]
+
+        metrics_data = {}
+        timeseries_data = {}
+
+        # Get current values and historical data
+        for metric_name in ml_metrics:
+            latest = await collector.store.get_latest(metric_name)
+            if latest:
+                metrics_data[metric_name] = {
+                    "value": latest.value,
+                    "timestamp": latest.timestamp,
+                }
+
+                # Get last hour of data
+                history = await collector.store.get_metrics_range(metric_name, 3600)
+                timeseries_data[metric_name] = [
+                    {"timestamp": v.timestamp, "value": v.value} for v in history
+                ]
+
+        # Calculate cache hit rates
+        embedding_hits = metrics_data.get("ml.embedding.cache.hits", {}).get("value", 0)
+        embedding_misses = metrics_data.get("ml.embedding.cache.misses", {}).get("value", 0)
+        embedding_total = embedding_hits + embedding_misses
+        embedding_hit_rate = (
+            (embedding_hits / embedding_total * 100) if embedding_total > 0 else 0
+        )
+
+        nli_hits = metrics_data.get("ml.nli.cache.hits", {}).get("value", 0)
+        nli_misses = metrics_data.get("ml.nli.cache.misses", {}).get("value", 0)
+        nli_total = nli_hits + nli_misses
+        nli_hit_rate = (nli_hits / nli_total * 100) if nli_total > 0 else 0
+
+        return {
+            "current": metrics_data,
+            "timeseries": timeseries_data,
+            "derived": {
+                "embedding_cache_hit_rate_percent": round(embedding_hit_rate, 2),
+                "nli_cache_hit_rate_percent": round(nli_hit_rate, 2),
+            },
+            "timestamp": time.time(),
+        }
+
+    except Exception as e:
+        logger.error(f"Error fetching ML metrics: {e}", exc_info=True)
+        return {"error": str(e), "timestamp": time.time()}

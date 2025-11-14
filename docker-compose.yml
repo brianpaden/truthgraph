@@ -87,6 +87,12 @@ services:
       # Mount tests directory for running tests in Docker
       - ./tests:/app/tests:ro
 
+      # Mount scripts directory for data loading and utilities
+      - ./scripts:/app/scripts:ro
+
+      # Mount data directory for corpus loading
+      - ./data:/app/data:ro
+
       # Mount pytest configuration
       - ./pytest.ini:/app/pytest.ini:ro
       - ./pyproject.toml:/app/pyproject.toml:ro

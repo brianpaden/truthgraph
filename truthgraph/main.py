@@ -12,6 +12,8 @@ from fastapi.responses import JSONResponse
 from slowapi import _rate_limit_exceeded_handler
 from slowapi.errors import RateLimitExceeded
 
+from sqlalchemy import text
+
 from .api.middleware import (
     ErrorHandlingMiddleware,
     RateLimitMiddleware,
@@ -288,7 +290,7 @@ async def health_check(request: Request, response: Response):
         from .db import SessionLocal
 
         db = SessionLocal()
-        db.execute("SELECT 1")
+        db.execute(text("SELECT 1"))
         db.close()
         services["database"] = ServiceStatus(status="healthy", message="Database connection OK")
     except Exception as e:

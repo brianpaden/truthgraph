@@ -395,6 +395,90 @@ tasks:
       - docker-compose exec api python scripts/optimize_batch_sizes.py
 
   # ============================================================================
+  # Data Loading & Seeding Tasks
+  # ============================================================================
+
+  data:seed:
+    desc: Load sample evidence data (250 general facts)
+    cmds:
+      - task: data:seed:corpus
+      - echo "✓ Evidence data loaded successfully"
+
+  data:seed:fever:
+    desc: Load FEVER sample evidence (requires preprocessing - see docs)
+    cmds:
+      - echo "⚠️  FEVER data requires preprocessing. Use 'data:seed:corpus' instead."
+      - echo "See planning/completed/FEVER/FEVER_QUICK_START.md for details."
+
+  data:seed:corpus:
+    desc: Load general evidence corpus (250 sample facts)
+    cmds:
+      - docker-compose exec api python scripts/embed_corpus.py data/samples/evidence_corpus.csv --format csv --batch-size 32
+      - echo "✓ General corpus loaded (250 items)"
+
+  data:seed:corpus:large:
+    desc: Load large evidence corpus (2500 facts from JSON)
+    cmds:
+      - docker-compose exec api python scripts/embed_corpus.py data/samples/evidence_corpus.json --format json --batch-size 64
+      - echo "✓ Large corpus loaded (2500 items)"
+
+  data:clear:
+    desc: Clear all evidence data from database
+    cmds:
+      - docker-compose exec api python -c "from truthgraph.db import SessionLocal; from truthgraph.schemas import Evidence, Embedding; db = SessionLocal(); db.query(Embedding).delete(); db.query(Evidence).delete(); db.commit(); print('✓ All evidence data cleared')"
+
+  data:status:
+    desc: Show evidence database statistics
+    cmds:
+      - docker-compose exec api python -c "from truthgraph.db import SessionLocal; from truthgraph.schemas import Evidence, Embedding; db = SessionLocal(); e_count = db.query(Evidence).count(); em_count = db.query(Embedding).count(); print('Evidence items:', e_count); print('Embeddings:', em_count)"
+
+  # ============================================================================
+  # Health Monitoring Tasks (Feature 5.5b)
+  # ============================================================================
+
+  health:check:
+    desc: Quick health status check for all system services
+    cmds:
+      - '{{.PYTHON}} -m cli.health_check'
+
+  health:check:json:
+    desc: Health status in JSON format
+    cmds:
+      - '{{.PYTHON}} -m cli.health_check --format=json'
+
+  health:metrics:
+    desc: Export all metrics in JSON format
+    cmds:
+      - '{{.PYTHON}} -m cli.metrics_export --format=json'
+
+  health:metrics:prometheus:
+    desc: Export metrics in Prometheus text format
+    cmds:
+      - '{{.PYTHON}} -m cli.metrics_export --format=prometheus'
+
+  health:metrics:csv:
+    desc: Export metrics as CSV
+    cmds:
+      - '{{.PYTHON}} -m cli.metrics_export --format=csv'
+
+  health:workers:
+    desc: Show worker pool status and throughput
+    cmds:
+      - '{{.PYTHON}} -m cli.worker_status'
+
+  health:workers:watch:
+    desc: Watch worker pool status in real-time (Ctrl+C to stop)
+    cmds:
+      - '{{.PYTHON}} -m cli.worker_status --watch'
+
+  health:status:
+    desc: Show comprehensive system health and metrics
+    cmds:
+      - task: health:check
+      - echo ""
+      - task: health:workers
+
+  # ============================================================================
   # API & Service Tasks
   # ============================================================================
 

@@ -1,0 +1,311 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Health Monitoring Dashboard - TruthGraph</title>
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/style.css') }}">
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/dashboard.css') }}">
+    <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.0/dist/chart.umd.min.js"></script>
+</head>
+<body>
+    <header>
+        <div class="container">
+            <h1>TruthGraph Health Monitoring</h1>
+            <p class="tagline">Real-time system metrics and performance monitoring</p>
+            <div class="header-actions">
+                <a href="/" class="btn btn-secondary">Back to App</a>
+                <span class="last-update">Last update: <span id="lastUpdate">-</span></span>
+            </div>
+        </div>
+    </header>
+
+    <main class="container">
+        <!-- System Overview -->
+        <section class="dashboard-section">
+            <h2>System Overview</h2>
+            <div class="metrics-grid">
+                <div class="metric-card">
+                    <div class="metric-header">
+                        <h3>Overall Health</h3>
+                        <span class="status-indicator" id="overallStatus">unknown</span>
+                    </div>
+                    <div class="metric-value" id="overallHealth">-</div>
+                    <div class="metric-label">Status</div>
+                </div>
+
+                <div class="metric-card">
+                    <div class="metric-header">
+                        <h3>Uptime</h3>
+                        <span class="status-indicator healthy">running</span>
+                    </div>
+                    <div class="metric-value" id="uptime">-</div>
+                    <div class="metric-label">System Uptime</div>
+                </div>
+
+                <div class="metric-card">
+                    <div class="metric-header">
+                        <h3>CPU Usage</h3>
+                    </div>
+                    <div class="metric-value" id="cpuUsage">-</div>
+                    <div class="metric-label">Percent</div>
+                    <div class="metric-chart">
+                        <canvas id="cpuGauge"></canvas>
+                    </div>
+                </div>
+
+                <div class="metric-card">
+                    <div class="metric-header">
+                        <h3>Memory Usage</h3>
+                    </div>
+                    <div class="metric-value" id="memoryUsage">-</div>
+                    <div class="metric-label">MB</div>
+                    <div class="metric-chart">
+                        <canvas id="memoryGauge"></canvas>
+                    </div>
+                </div>
+            </div>
+
+            <div class="service-status-grid">
+                <div class="service-card" id="serviceDatabase">
+                    <h4>Database</h4>
+                    <span class="status-indicator">unknown</span>
+                    <p class="status-message">-</p>
+                </div>
+                <div class="service-card" id="serviceWorkers">
+                    <h4>Workers</h4>
+                    <span class="status-indicator">unknown</span>
+                    <p class="status-message">-</p>
+                </div>
+                <div class="service-card" id="serviceEmbedding">
+                    <h4>Embedding Service</h4>
+                    <span class="status-indicator">unknown</span>
+                    <p class="status-message">-</p>
+                </div>
+                <div class="service-card" id="serviceNLI">
+                    <h4>NLI Service</h4>
+                    <span class="status-indicator">unknown</span>
+                    <p class="status-message">-</p>
+                </div>
+            </div>
+        </section>
+
+        <!-- Navigation Tabs -->
+        <nav class="dashboard-tabs">
+            <button class="tab-button active" data-tab="api">API Metrics</button>
+            <button class="tab-button" data-tab="containers">Container Resources</button>
+            <button class="tab-button" data-tab="workers">Worker Pool</button>
+            <button class="tab-button" data-tab="database">Database</button>
+            <button class="tab-button" data-tab="ml">ML Pipeline</button>
+        </nav>
+
+        <!-- API Metrics Tab -->
+        <section class="dashboard-section tab-content active" id="tab-api">
+            <h2>API Metrics</h2>
+            <div class="metrics-grid">
+                <div class="metric-card">
+                    <h3>Total Requests</h3>
+                    <div class="metric-value" id="apiRequestsTotal">-</div>
+                    <div class="metric-label">All Time</div>
+                </div>
+
+                <div class="metric-card">
+                    <h3>Response Time</h3>
+                    <div class="metric-value" id="apiResponseTime">-</div>
+                    <div class="metric-label">Milliseconds (avg)</div>
+                </div>
+
+                <div class="metric-card">
+                    <h3>Error Rate</h3>
+                    <div class="metric-value" id="apiErrorRate">-</div>
+                    <div class="metric-label">Percent</div>
+                </div>
+
+                <div class="metric-card">
+                    <h3>Active Requests</h3>
+                    <div class="metric-value" id="apiActiveRequests">-</div>
+                    <div class="metric-label">In Progress</div>
+                </div>
+            </div>
+
+            <div class="chart-container">
+                <h3>Request Rate (Last Hour)</h3>
+                <canvas id="apiRequestChart"></canvas>
+            </div>
+
+            <div class="chart-container">
+                <h3>Response Time Trend</h3>
+                <canvas id="apiResponseChart"></canvas>
+            </div>
+        </section>
+
+        <!-- Container Resources Tab -->
+        <section class="dashboard-section tab-content" id="tab-containers">
+            <h2>Container Resources</h2>
+            <div class="metrics-grid">
+                <div class="metric-card">
+                    <h3>CPU Usage</h3>
+                    <div class="metric-value" id="containerCpu">-</div>
+                    <div class="metric-label">Percent</div>
+                </div>
+
+                <div class="metric-card">
+                    <h3>Memory Usage</h3>
+                    <div class="metric-value" id="containerMemory">-</div>
+                    <div class="metric-label">MB / Limit</div>
+                </div>
+
+                <div class="metric-card">
+                    <h3>Network RX</h3>
+                    <div class="metric-value" id="containerNetRx">-</div>
+                    <div class="metric-label">Bytes</div>
+                </div>
+
+                <div class="metric-card">
+                    <h3>Network TX</h3>
+                    <div class="metric-value" id="containerNetTx">-</div>
+                    <div class="metric-label">Bytes</div>
+                </div>
+            </div>
+
+            <div class="chart-container">
+                <h3>CPU Usage Trend</h3>
+                <canvas id="containerCpuChart"></canvas>
+            </div>
+
+            <div class="chart-container">
+                <h3>Memory Usage Trend</h3>
+                <canvas id="containerMemoryChart"></canvas>
+            </div>
+        </section>
+
+        <!-- Worker Pool Tab -->
+        <section class="dashboard-section tab-content" id="tab-workers">
+            <h2>Worker Pool Status</h2>
+            <div class="metrics-grid">
+                <div class="metric-card">
+                    <h3>Active Workers</h3>
+                    <div class="metric-value" id="workersActive">-</div>
+                    <div class="metric-label">Currently Processing</div>
+                </div>
+
+                <div class="metric-card">
+                    <h3>Queue Depth</h3>
+                    <div class="metric-value" id="queueDepth">-</div>
+                    <div class="metric-label">Pending Tasks</div>
+                </div>
+
+                <div class="metric-card">
+                    <h3>Tasks Completed</h3>
+                    <div class="metric-value" id="tasksCompleted">-</div>
+                    <div class="metric-label">Total</div>
+                </div>
+
+                <div class="metric-card">
+                    <h3>Success Rate</h3>
+                    <div class="metric-value" id="taskSuccessRate">-</div>
+                    <div class="metric-label">Percent</div>
+                </div>
+            </div>
+
+            <div class="chart-container">
+                <h3>Worker Activity</h3>
+                <canvas id="workersActiveChart"></canvas>
+            </div>
+
+            <div class="chart-container">
+                <h3>Queue Depth Trend</h3>
+                <canvas id="queueDepthChart"></canvas>
+            </div>
+        </section>
+
+        <!-- Database Tab -->
+        <section class="dashboard-section tab-content" id="tab-database">
+            <h2>Database Metrics</h2>
+            <div class="metrics-grid">
+                <div class="metric-card">
+                    <h3>Pool Size</h3>
+                    <div class="metric-value" id="dbPoolSize">-</div>
+                    <div class="metric-label">Total Connections</div>
+                </div>
+
+                <div class="metric-card">
+                    <h3>Active Connections</h3>
+                    <div class="metric-value" id="dbActiveConns">-</div>
+                    <div class="metric-label">In Use</div>
+                </div>
+
+                <div class="metric-card">
+                    <h3>Idle Connections</h3>
+                    <div class="metric-value" id="dbIdleConns">-</div>
+                    <div class="metric-label">Available</div>
+                </div>
+
+                <div class="metric-card">
+                    <h3>Query Latency</h3>
+                    <div class="metric-value" id="dbQueryLatency">-</div>
+                    <div class="metric-label">Milliseconds (avg)</div>
+                </div>
+            </div>
+
+            <div class="chart-container">
+                <h3>Connection Pool Usage</h3>
+                <canvas id="dbConnectionChart"></canvas>
+            </div>
+
+            <div class="chart-container">
+                <h3>Query Latency Trend</h3>
+                <canvas id="dbLatencyChart"></canvas>
+            </div>
+        </section>
+
+        <!-- ML Pipeline Tab -->
+        <section class="dashboard-section tab-content" id="tab-ml">
+            <h2>ML Pipeline Metrics</h2>
+            <div class="metrics-grid">
+                <div class="metric-card">
+                    <h3>Embedding Latency</h3>
+                    <div class="metric-value" id="mlEmbeddingLatency">-</div>
+                    <div class="metric-label">Milliseconds (avg)</div>
+                </div>
+
+                <div class="metric-card">
+                    <h3>Embedding Cache Hit Rate</h3>
+                    <div class="metric-value" id="mlEmbeddingCacheRate">-</div>
+                    <div class="metric-label">Percent</div>
+                </div>
+
+                <div class="metric-card">
+                    <h3>NLI Latency</h3>
+                    <div class="metric-value" id="mlNLILatency">-</div>
+                    <div class="metric-label">Milliseconds (avg)</div>
+                </div>
+
+                <div class="metric-card">
+                    <h3>NLI Cache Hit Rate</h3>
+                    <div class="metric-value" id="mlNLICacheRate">-</div>
+                    <div class="metric-label">Percent</div>
+                </div>
+            </div>
+
+            <div class="chart-container">
+                <h3>Embedding Performance</h3>
+                <canvas id="mlEmbeddingChart"></canvas>
+            </div>
+
+            <div class="chart-container">
+                <h3>NLI Performance</h3>
+                <canvas id="mlNLIChart"></canvas>
+            </div>
+        </section>
+    </main>
+
+    <footer>
+        <div class="container">
+            <p>TruthGraph Health Monitoring Dashboard • Auto-refresh: 10s</p>
+        </div>
+    </footer>
+
+    <script src="{{ url_for('static', filename='js/dashboard.js') }}"></script>
+</body>
+</html>

@@ -1,0 +1,10 @@
+{
+  "file_path": "data\\samples\\evidence_corpus.csv",
+  "format": "csv",
+  "last_processed_idx": 200,
+  "last_processed_id": "sample_ev_200",
+  "total_processed": 0,
+  "total_errors": 192,
+  "timestamp": "2025-11-14T01:01:32",
+  "batch_size": 32
+}

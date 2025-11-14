@@ -11,6 +11,8 @@ import threading
 import time
 from typing import Any
 
+from sqlalchemy import text
+
 logger = logging.getLogger(__name__)
 
 
@@ -221,7 +223,7 @@ class ProcessStatsCollector:
             # Simple connectivity test
             db = SessionLocal()
             try:
-                result = db.execute("SELECT 1").scalar()
+                result = db.execute(text("SELECT 1")).scalar()
                 response_time_ms = int((time.time() - start) * 1000)
 
                 if result == 1:

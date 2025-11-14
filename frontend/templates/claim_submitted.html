@@ -1,7 +1,12 @@
 <div class="alert alert-success">
     <strong>✓ Claim submitted successfully!</strong>
     <p>Claim ID: <code>{{ claim.id }}</code></p>
+    {% if claim.task_id %}
+    <p>Task ID: <code>{{ claim.task_id }}</code></p>
+    <p>Status: <strong>{{ claim.task_status }}</strong> - Verification in progress</p>
+    {% else %}
     <p>Status: Pending verification</p>
+    {% endif %}
 </div>
 
 <script>

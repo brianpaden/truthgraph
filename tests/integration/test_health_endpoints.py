@@ -376,3 +376,120 @@ class TestMetricsIntegration:
         if "workers" in data and "error" not in data["workers"]:
             workers = data["workers"]
             assert "pool_size" in workers or "available" in workers
+
+
+class TestDashboardEndpoints:
+    """Test dashboard-specific API endpoints."""
+
+    def test_metrics_api_endpoint(self, client):
+        """Test /api/v1/metrics/api endpoint."""
+        response = client.get("/api/v1/metrics/api")
+        assert response.status_code == 200
+
+        data = response.json()
+
+        # Should contain main sections
+        expected_keys = ["current", "timeseries", "derived", "timestamp"]
+        for key in expected_keys:
+            assert key in data or "error" in data
+
+        # Check derived metrics if available
+        if "derived" in data:
+            assert "error_rate_percent" in data["derived"]
+            assert "success_rate_percent" in data["derived"]
+
+    def test_metrics_containers_endpoint(self, client):
+        """Test /api/v1/metrics/containers endpoint."""
+        response = client.get("/api/v1/metrics/containers")
+        assert response.status_code == 200
+
+        data = response.json()
+        assert "current" in data or "error" in data
+        assert "timeseries" in data or "error" in data
+        assert "timestamp" in data
+
+    def test_metrics_workers_endpoint(self, client):
+        """Test /api/v1/metrics/workers endpoint."""
+        response = client.get("/api/v1/metrics/workers")
+        assert response.status_code == 200
+
+        data = response.json()
+        expected_keys = ["current", "timeseries", "derived", "timestamp"]
+        for key in expected_keys:
+            assert key in data or "error" in data
+
+        # Check derived metrics if available
+        if "derived" in data:
+            assert "total_tasks" in data["derived"]
+            assert "failure_rate_percent" in data["derived"]
+            assert "success_rate_percent" in data["derived"]
+
+    def test_metrics_database_endpoint(self, client):
+        """Test /api/v1/metrics/database endpoint."""
+        response = client.get("/api/v1/metrics/database")
+        assert response.status_code == 200
+
+        data = response.json()
+        assert "current" in data or "error" in data
+        assert "timeseries" in data or "error" in data
+        assert "timestamp" in data
+
+    def test_metrics_ml_endpoint(self, client):
+        """Test /api/v1/metrics/ml endpoint."""
+        response = client.get("/api/v1/metrics/ml")
+        assert response.status_code == 200
+
+        data = response.json()
+        expected_keys = ["current", "timeseries", "derived", "timestamp"]
+        for key in expected_keys:
+            assert key in data or "error" in data
+
+        # Check derived metrics if available
+        if "derived" in data:
+            assert "embedding_cache_hit_rate_percent" in data["derived"]
+            assert "nli_cache_hit_rate_percent" in data["derived"]
+
+    def test_dashboard_endpoints_response_time(self, client):
+        """Test that dashboard endpoints respond quickly."""
+        endpoints = [
+            "/api/v1/metrics/api",
+            "/api/v1/metrics/containers",
+            "/api/v1/metrics/workers",
+            "/api/v1/metrics/database",
+            "/api/v1/metrics/ml",
+        ]
+
+        for endpoint in endpoints:
+            start = time.time()
+            response = client.get(endpoint)
+            elapsed = (time.time() - start) * 1000
+
+            assert response.status_code == 200
+            # Dashboard endpoints should respond within 500ms
+            assert elapsed < 500, f"{endpoint} took {elapsed}ms"
+
+    def test_dashboard_endpoints_structure(self, client):
+        """Test that all dashboard endpoints return consistent structure."""
+        endpoints = [
+            "/api/v1/metrics/api",
+            "/api/v1/metrics/containers",
+            "/api/v1/metrics/workers",
+            "/api/v1/metrics/database",
+            "/api/v1/metrics/ml",
+        ]
+
+        for endpoint in endpoints:
+            response = client.get(endpoint)
+            assert response.status_code == 200
+
+            data = response.json()
+
+            # All endpoints should have these keys or an error
+            if "error" not in data:
+                assert "current" in data, f"{endpoint} missing 'current'"
+                assert "timeseries" in data, f"{endpoint} missing 'timeseries'"
+                assert "timestamp" in data, f"{endpoint} missing 'timestamp'"
+
+                # current and timeseries should be dictionaries
+                assert isinstance(data["current"], dict)
+                assert isinstance(data["timeseries"], dict)
