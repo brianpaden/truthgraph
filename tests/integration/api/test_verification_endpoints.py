@@ -251,7 +251,9 @@ class TestVerdictEndpoint:
 
         assert response.status_code == status.HTTP_404_NOT_FOUND
         data = response.json()
-        assert "not found" in data["detail"].lower()
+        # Response uses custom error format with 'message' or 'detail' key
+        error_msg = data.get("message", data.get("detail", "")).lower()
+        assert "not found" in error_msg
 
     def test_verdict_endpoint_returns_202_for_pending_verification(
         self, client, clear_verification_storage

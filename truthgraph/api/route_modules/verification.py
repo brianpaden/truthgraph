@@ -143,14 +143,14 @@ async def verify_claim(
     Raises:
         HTTPException: 400 for validation errors, 500 for server errors
     """
-    try:
-        # Validate claim_id matches request
-        if claim_id != request.claim_id:
-            raise HTTPException(
-                status_code=status.HTTP_400_BAD_REQUEST,
-                detail=f"Path claim_id '{claim_id}' does not match request claim_id '{request.claim_id}'",
-            )
+    # Validate claim_id matches request
+    if claim_id != request.claim_id:
+        raise HTTPException(
+            status_code=status.HTTP_400_BAD_REQUEST,
+            detail=f"Path claim_id '{claim_id}' does not match request claim_id '{request.claim_id}'",
+        )
 
+    try:
         handler = get_verification_handler()
         task_status = await handler.trigger_verification(
             db=db,
@@ -177,6 +177,9 @@ async def verify_claim(
             status_code=status.HTTP_400_BAD_REQUEST,
             detail=str(e),
         ) from e
+    except HTTPException:
+        # Re-raise HTTPException without modification
+        raise
     except Exception as e:
         logger.error(
             "verify_endpoint_error",
@@ -314,22 +317,6 @@ async def get_verdict(
         result = await handler.get_verification_result(claim_id=claim_id)
 
         if result is None:
-            # Check if there's a task in progress
-            from truthgraph.api.handlers.verification_handlers import verification_tasks
-
-            # Check if any task is processing this claim
-            for task_status in verification_tasks.values():
-                if task_status.status in ["pending", "processing"]:
-                    # Still processing
-                    logger.info(
-                        "verdict_endpoint_still_processing",
-                        claim_id=claim_id,
-                    )
-                    raise HTTPException(
-                        status_code=status.HTTP_202_ACCEPTED,
-                        detail="Verification in progress. Please check again later.",
-                    )
-
             # Not found
             logger.warning(
                 "verdict_endpoint_not_found",

@@ -254,7 +254,7 @@ class TaskQueue:
         task_id = task["task_id"]
         claim_id = task["claim_id"]
 
-        # Get task metadata
+        # Get task metadata (holding lock only for the lookup)
         async with self._lock:
             task_metadata = self.tasks.get(task_id)
 
@@ -263,7 +263,7 @@ class TaskQueue:
             return
 
         try:
-            # Mark as processing
+            # Mark as processing (state update is atomic on the object)
             task_metadata.mark_processing()
 
             logger.info(
@@ -280,7 +280,7 @@ class TaskQueue:
                 **kwargs,
             )
 
-            # Mark as completed
+            # Mark as completed (state update is atomic on the object)
             task_metadata.mark_completed(result)
 
             # Store result
@@ -293,7 +293,7 @@ class TaskQueue:
             )
 
         except Exception as e:
-            # Mark as failed
+            # Mark as failed (state update is atomic on the object)
             error_message = str(e)
             task_metadata.mark_failed(error_message)
 

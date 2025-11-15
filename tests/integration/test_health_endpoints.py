@@ -19,18 +19,6 @@ def client():
         yield c
 
 
-@pytest.fixture(autouse=True)
-async def setup_metrics():
-    """Setup metrics collector before each test."""
-    collector = get_metrics_collector()
-    # Ensure collector is started
-    if not collector._running:
-        await collector.start()
-    yield
-    # Cleanup after test
-    await collector.stop()
-
-
 class TestHealthEndpoints:
     """Integration tests for health check endpoints."""
 
