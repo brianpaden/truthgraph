@@ -5,7 +5,11 @@
       "Bash(python -m py_compile:*)",
       "Bash(python -m cli.health_check:*)",
       "Bash(python:*)",
-      "Bash(task health:status:*)"
+      "Bash(task health:status:*)",
+      "Bash(docker-compose exec:*)",
+      "Bash(task test:coverage:*)",
+      "Bash(cat:*)",
+      "Bash(xargs -I {} sh -c 'echo \"\"\"\"=== {} ===\"\"\"\" && head -50 {}')"
     ],
     "deny": [],
     "ask": []

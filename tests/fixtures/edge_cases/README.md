@@ -153,7 +153,7 @@ Each edge case category follows this JSON structure:
     {
       "id": "edge_category_###",
       "text": "The claim text",
-      "expected_verdict": "SUPPORTED|REFUTED|INSUFFICIENT|CONFLICTING|AMBIGUOUS",
+      "expected_verdict": "SUPPORTED|REFUTED|INSUFFICIENT",
       "edge_case_type": "category_name",
       "reason": "Why this is an edge case",
       "expected_behavior": "Expected system behavior for this specific claim",

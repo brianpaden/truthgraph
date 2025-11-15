@@ -15,8 +15,8 @@ import pytest
 
 # Import modules to test
 try:
-    from truthgraph.db.queries import OptimizedQueries
-    from truthgraph.db.query_builder import QueryBuilder
+    from truthgraph.db_queries.queries import OptimizedQueries
+    from truthgraph.db_queries.query_builder import QueryBuilder
 
     MODULES_AVAILABLE = True
 except ImportError:
@@ -85,19 +85,19 @@ class TestIndexDefinitions:
 
     def test_indexes_sql_file_exists(self):
         """Verify indexes.sql file exists."""
-        indexes_file = Path("c:/repos/truthgraph/truthgraph/db/indexes.sql")
+        indexes_file = Path("c:/repos/truthgraph/truthgraph/db_queries/indexes.sql")
         assert indexes_file.exists(), "indexes.sql file should exist"
 
     def test_indexes_sql_not_empty(self):
         """Verify indexes.sql file has content."""
-        indexes_file = Path("c:/repos/truthgraph/truthgraph/db/indexes.sql")
+        indexes_file = Path("c:/repos/truthgraph/truthgraph/db_queries/indexes.sql")
         content = indexes_file.read_text()
         assert len(content) > 0, "indexes.sql should not be empty"
         assert len(content) > 1000, "indexes.sql should have substantial content"
 
     def test_indexes_sql_has_key_indexes(self):
         """Verify indexes.sql defines critical indexes."""
-        indexes_file = Path("c:/repos/truthgraph/truthgraph/db/indexes.sql")
+        indexes_file = Path("c:/repos/truthgraph/truthgraph/db_queries/indexes.sql")
         content = indexes_file.read_text()
 
         # Check for evidence indexes
@@ -118,7 +118,7 @@ class TestIndexDefinitions:
 
     def test_indexes_use_concurrently(self):
         """Verify indexes use CONCURRENTLY for production safety."""
-        indexes_file = Path("c:/repos/truthgraph/truthgraph/db/indexes.sql")
+        indexes_file = Path("c:/repos/truthgraph/truthgraph/db_queries/indexes.sql")
         content = indexes_file.read_text()
 
         # Count CREATE INDEX statements

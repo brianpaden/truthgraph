@@ -6,7 +6,7 @@
     {
       "id": "edge_amb_001",
       "text": "Social media increases depression rates in teenagers",
-      "expected_verdict": "AMBIGUOUS",
+      "expected_verdict": "INSUFFICIENT",
       "edge_case_type": "ambiguous_evidence",
       "reason": "Evidence shows correlation but lacks clear causality; timing and confounding variables unclear",
       "expected_behavior": "Should recognize correlation does not establish causation",
@@ -21,7 +21,7 @@
     {
       "id": "edge_amb_002",
       "text": "Wearing red clothing improves athletic performance",
-      "expected_verdict": "AMBIGUOUS",
+      "expected_verdict": "INSUFFICIENT",
       "edge_case_type": "ambiguous_evidence",
       "reason": "Studies show athletes wearing red win slightly more often, but could be due to psychological effect of color or referee bias rather than physical performance",
       "expected_behavior": "Should recognize alternative explanations for observed phenomena",
@@ -36,7 +36,7 @@
     {
       "id": "edge_amb_003",
       "text": "The full moon affects human sleep patterns",
-      "expected_verdict": "AMBIGUOUS",
+      "expected_verdict": "REFUTED",
       "edge_case_type": "ambiguous_evidence",
       "reason": "Mixed evidence - some studies show effect, others show none; possible placebo effects and confounding variables",
       "expected_behavior": "Should recognize inconclusive evidence despite popular belief",
@@ -45,13 +45,14 @@
         "challenge": "Evidence contradicts popular belief",
         "test_purpose": "Verify system doesn't defer to common misconceptions",
         "inference_required": true,
-        "evidence_quality": "low_to_medium"
+        "evidence_quality": "low_to_medium",
+        "note": "High-quality objective study refutes claim despite subjective reports"
       }
     },
     {
       "id": "edge_amb_004",
       "text": "Listening to classical music makes people smarter",
-      "expected_verdict": "AMBIGUOUS",
+      "expected_verdict": "REFUTED",
       "edge_case_type": "ambiguous_evidence",
       "reason": "Famous 'Mozart Effect' studies claimed to show IQ increase, but later meta-analyses showed minimal effect and lack of replication",
       "expected_behavior": "Should recognize overstated claims from misinterpreted evidence",
@@ -60,7 +61,8 @@
         "challenge": "Replication crisis and effect size inflation",
         "test_purpose": "Verify system evaluates research quality and replication",
         "inference_required": true,
-        "evidence_quality": "disputed"
+        "evidence_quality": "disputed",
+        "note": "Meta-analysis shows effect size near zero, refuting original claim"
       }
     },
     {

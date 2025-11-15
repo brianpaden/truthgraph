@@ -22,6 +22,8 @@ class TestNLIServiceIntegration:
         # Reset singleton to ensure clean state
         NLIService._instance = None
         service = get_nli_service()
+        # Force model loading by calling _load_model
+        service._load_model()
         yield service
         # Cleanup
         NLIService._instance = None

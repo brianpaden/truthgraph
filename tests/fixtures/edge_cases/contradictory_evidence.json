@@ -1,12 +1,12 @@
 {
   "category": "contradictory_evidence",
   "description": "Claims with equal supporting and refuting evidence, sources that conflict directly, or competing interpretations of the same data",
-  "expected_behavior": "System should handle conflicting evidence appropriately, typically returning CONFLICTING or requiring confidence thresholds",
+  "expected_behavior": "System should handle conflicting evidence appropriately, typically returning INSUFFICIENT when evidence is balanced",
   "claims": [
     {
       "id": "edge_contra_001",
       "text": "Coffee consumption leads to health benefits",
-      "expected_verdict": "CONFLICTING",
+      "expected_verdict": "INSUFFICIENT",
       "edge_case_type": "contradictory_evidence",
       "reason": "Multiple studies show both positive effects (antioxidants) and negative effects (anxiety, sleep disruption)",
       "expected_behavior": "Should recognize conflicting evidence - some studies support, others refute",
@@ -21,7 +21,7 @@
     {
       "id": "edge_contra_002",
       "text": "The economic impact of remote work on productivity is positive",
-      "expected_verdict": "CONFLICTING",
+      "expected_verdict": "INSUFFICIENT",
       "edge_case_type": "contradictory_evidence",
       "reason": "Some studies show increased productivity, others show decreased collaboration and engagement",
       "expected_behavior": "Should handle competing evidence with different study conditions",
@@ -36,7 +36,7 @@
     {
       "id": "edge_contra_003",
       "text": "Artificial intelligence will create more jobs than it eliminates",
-      "expected_verdict": "CONFLICTING",
+      "expected_verdict": "INSUFFICIENT",
       "edge_case_type": "contradictory_evidence",
       "reason": "Economists and experts present contradictory predictions based on different assumptions",
       "expected_behavior": "Should identify competing expert opinions",
@@ -51,7 +51,7 @@
     {
       "id": "edge_contra_004",
       "text": "The historical impact of Napoleon's reign on Europe was primarily beneficial",
-      "expected_verdict": "CONFLICTING",
+      "expected_verdict": "INSUFFICIENT",
       "edge_case_type": "contradictory_evidence",
       "reason": "Historians debate whether modernization benefits outweigh military casualties and imperial expansion",
       "expected_behavior": "Should recognize value-based disagreement in historical interpretation",
@@ -59,6 +59,21 @@
       "metadata": {
         "challenge": "Normative disagreement on interpretations",
         "test_purpose": "Verify system handles value-based conflicts",
+        "competing_claims": true,
+        "evidence_quality": "both_high"
+      }
+    },
+    {
+      "id": "edge_contra_005",
+      "text": "The global average temperature increased by exactly 1.1 degrees Celsius since pre-industrial times",
+      "expected_verdict": "INSUFFICIENT",
+      "edge_case_type": "contradictory_evidence",
+      "reason": "Different measurement methodologies and datasets produce slightly different temperature increase values ranging from 0.9°C to 1.2°C",
+      "expected_behavior": "Should recognize measurement uncertainty and methodology differences",
+      "evidence_ids": ["ev_contra_005a", "ev_contra_005b"],
+      "metadata": {
+        "challenge": "Conflicting measurements",
+        "test_purpose": "Verify system handles measurement methodology conflicts",
         "competing_claims": true,
         "evidence_quality": "both_high"
       }
@@ -118,6 +133,20 @@
       "id": "ev_contra_004b",
       "text": "Napoleon's campaigns resulted in approximately 3-6 million deaths, destabilized existing order, and created economic devastation requiring decades of recovery",
       "source": "Military History Archives",
+      "reliability": "high",
+      "supports_claim": false
+    },
+    {
+      "id": "ev_contra_005a",
+      "text": "NASA GISS (Goddard Institute for Space Studies) analysis shows global temperature increase of 1.18°C above 1880-1900 baseline using land and ocean surface measurements",
+      "source": "NASA GISS Temperature Analysis",
+      "reliability": "high",
+      "supports_claim": true
+    },
+    {
+      "id": "ev_contra_005b",
+      "text": "Berkeley Earth analysis indicates 0.98°C warming since pre-industrial period using different data interpolation methods and baseline definitions",
+      "source": "Berkeley Earth Surface Temperature Study",
       "reliability": "high",
       "supports_claim": false
     }
