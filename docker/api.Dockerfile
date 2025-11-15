@@ -145,6 +145,9 @@ COPY uv.lock ./uv.lock
 # Copy application code (main module)
 COPY truthgraph ./truthgraph
 
+# Copy CLI tools for health monitoring and metrics export
+COPY cli ./cli
+
 # Copy Alembic migration files for database schema management
 COPY alembic.ini ./alembic.ini
 COPY alembic ./alembic

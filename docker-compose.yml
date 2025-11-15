@@ -84,6 +84,9 @@ services:
       # Mount source for hot reload in development
       - ./truthgraph:/app/truthgraph:ro
 
+      # Mount CLI tools for health monitoring and metrics export
+      - ./cli:/app/cli:ro
+
       # Mount tests directory for running tests in Docker
       - ./tests:/app/tests:ro
 
