@@ -9,7 +9,9 @@
       "Bash(docker-compose exec:*)",
       "Bash(task test:coverage:*)",
       "Bash(cat:*)",
-      "Bash(xargs -I {} sh -c 'echo \"\"\"\"=== {} ===\"\"\"\" && head -50 {}')"
+      "Bash(xargs -I {} sh -c 'echo \"\"\"\"=== {} ===\"\"\"\" && head -50 {}')",
+      "Bash(test:*)",
+      "Bash(nul)"
     ],
     "deny": [],
     "ask": []
