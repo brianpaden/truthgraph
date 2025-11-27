@@ -100,13 +100,7 @@ router = APIRouter(prefix="/api/v1", tags=["Verification"])
         },
         400: {
             "description": "Bad request - validation error",
-            "content": {
-                "application/json": {
-                    "example": {
-                        "detail": "Claim text cannot be empty"
-                    }
-                }
-            },
+            "content": {"application/json": {"example": {"detail": "Claim text cannot be empty"}}},
         },
         409: {
             "description": "Conflict - claim already verified",
@@ -290,9 +284,7 @@ async def verify_claim(
             "description": "Claim not found or not verified",
             "content": {
                 "application/json": {
-                    "example": {
-                        "detail": "No verification result found for claim: claim_123"
-                    }
+                    "example": {"detail": "No verification result found for claim: claim_123"}
                 }
             },
         },
@@ -420,13 +412,7 @@ async def get_verdict(
         },
         404: {
             "description": "Task not found",
-            "content": {
-                "application/json": {
-                    "example": {
-                        "detail": "Task 'task_xyz' not found"
-                    }
-                }
-            },
+            "content": {"application/json": {"example": {"detail": "Task 'task_xyz' not found"}}},
         },
     },
 )

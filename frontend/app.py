@@ -59,14 +59,8 @@ def submit_claim():
         # Step 2: Trigger verification for the claim
         verify_response = requests.post(
             f"{API_URL}/api/v1/claims/{claim_id}/verify",
-            json={
-                "claim_id": claim_id,
-                "claim_text": text,
-                "options": {
-                    "max_evidence_items": 10
-                }
-            },
-            timeout=10
+            json={"claim_id": claim_id, "claim_text": text, "options": {"max_evidence_items": 10}},
+            timeout=10,
         )
         verify_response.raise_for_status()
         task_status = verify_response.json()

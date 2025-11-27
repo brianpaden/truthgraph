@@ -22,18 +22,17 @@ Author: TruthGraph Team
 License: MIT
 """
 
-import time
 import logging
-from typing import Optional, Dict, Any, List
+import time
 from dataclasses import dataclass
-from datetime import datetime, timedelta
-import httpx
+from datetime import datetime
+from typing import Any, Dict, List, Optional
 
+import httpx
 
 # Configure logging
 logging.basicConfig(
-    level=logging.INFO,
-    format='%(asctime)s - %(name)s - %(levelname)s - %(message)s'
+    level=logging.INFO, format="%(asctime)s - %(name)s - %(levelname)s - %(message)s"
 )
 logger = logging.getLogger(__name__)
 
@@ -41,6 +40,7 @@ logger = logging.getLogger(__name__)
 @dataclass
 class ClientConfig:
     """Configuration for TruthGraph client."""
+
     base_url: str = "http://localhost:8000"
     timeout: float = 30.0
     max_retries: int = 3
@@ -99,7 +99,7 @@ class TruthGraphClient:
         max_evidence: int = 10,
         confidence_threshold: float = 0.7,
         search_mode: str = "hybrid",
-        use_cache: bool = True
+        use_cache: bool = True,
     ) -> Optional[Dict[str, Any]]:
         """
         Verify a claim.
@@ -136,15 +136,11 @@ class TruthGraphClient:
             "claim": claim,
             "max_evidence": max_evidence,
             "confidence_threshold": confidence_threshold,
-            "search_mode": search_mode
+            "search_mode": search_mode,
         }
 
         # Make request with retry
-        result = self._request_with_retry(
-            "POST",
-            "/api/v1/verify",
-            json=request_data
-        )
+        result = self._request_with_retry("POST", "/api/v1/verify", json=request_data)
 
         # Cache successful result
         if result and self.config.cache_enabled:
@@ -153,11 +149,7 @@ class TruthGraphClient:
         return result
 
     def search_evidence(
-        self,
-        query: str,
-        limit: int = 10,
-        mode: str = "hybrid",
-        min_similarity: float = 0.0
+        self, query: str, limit: int = 10, mode: str = "hybrid", min_similarity: float = 0.0
     ) -> Optional[Dict[str, Any]]:
         """
         Search for evidence.
@@ -175,19 +167,13 @@ class TruthGraphClient:
             "query": query,
             "limit": limit,
             "mode": mode,
-            "min_similarity": min_similarity
+            "min_similarity": min_similarity,
         }
 
-        return self._request_with_retry(
-            "POST",
-            "/api/v1/search",
-            json=request_data
-        )
+        return self._request_with_retry("POST", "/api/v1/search", json=request_data)
 
     def generate_embeddings(
-        self,
-        texts: List[str],
-        batch_size: int = 32
+        self, texts: List[str], batch_size: int = 32
     ) -> Optional[Dict[str, Any]]:
         """
         Generate text embeddings.
@@ -203,22 +189,11 @@ class TruthGraphClient:
             logger.error("Empty text list provided")
             return None
 
-        request_data = {
-            "texts": texts,
-            "batch_size": batch_size
-        }
+        request_data = {"texts": texts, "batch_size": batch_size}
 
-        return self._request_with_retry(
-            "POST",
-            "/api/v1/embed",
-            json=request_data
-        )
+        return self._request_with_retry("POST", "/api/v1/embed", json=request_data)
 
-    def nli_inference(
-        self,
-        premise: str,
-        hypothesis: str
-    ) -> Optional[Dict[str, Any]]:
+    def nli_inference(self, premise: str, hypothesis: str) -> Optional[Dict[str, Any]]:
         """
         Run Natural Language Inference.
 
@@ -229,16 +204,9 @@ class TruthGraphClient:
         Returns:
             NLI result dict or None on failure
         """
-        request_data = {
-            "premise": premise,
-            "hypothesis": hypothesis
-        }
+        request_data = {"premise": premise, "hypothesis": hypothesis}
 
-        return self._request_with_retry(
-            "POST",
-            "/api/v1/nli",
-            json=request_data
-        )
+        return self._request_with_retry("POST", "/api/v1/nli", json=request_data)
 
     def get_health(self) -> Optional[Dict[str, Any]]:
         """
@@ -265,12 +233,7 @@ class TruthGraphClient:
         """
         return self._request_with_retry("GET", "/rate-limit-stats")
 
-    def _request_with_retry(
-        self,
-        method: str,
-        path: str,
-        **kwargs
-    ) -> Optional[Dict[str, Any]]:
+    def _request_with_retry(self, method: str, path: str, **kwargs) -> Optional[Dict[str, Any]]:
         """
         Make HTTP request with automatic retry.
 
@@ -298,7 +261,7 @@ class TruthGraphClient:
 
                 # Rate limited - retry with exponential backoff
                 elif response.status_code == 429:
-                    retry_after = int(response.headers.get('Retry-After', 60))
+                    retry_after = int(response.headers.get("Retry-After", 60))
                     logger.warning(
                         f"Rate limited on {path}. Retry after {retry_after}s "
                         f"(attempt {attempt + 1}/{self.config.max_retries})"
@@ -364,7 +327,7 @@ class TruthGraphClient:
         """Update health status."""
         health = self.get_health()
         if health:
-            self.is_healthy = health.get('status') == 'healthy'
+            self.is_healthy = health.get("status") == "healthy"
             self.last_health_check = datetime.now()
 
             if not self.is_healthy:
@@ -404,7 +367,7 @@ def main():
         timeout=30.0,
         max_retries=3,
         cache_enabled=True,
-        cache_ttl=3600
+        cache_ttl=3600,
     )
 
     with TruthGraphClient(config) as client:
@@ -446,8 +409,7 @@ def main():
         # NLI inference
         print("\n5. Running NLI inference...")
         nli_result = client.nli_inference(
-            "The Earth revolves around the Sun",
-            "The Earth orbits the Sun"
+            "The Earth revolves around the Sun", "The Earth orbits the Sun"
         )
 
         if nli_result:
@@ -458,8 +420,8 @@ def main():
         print("\n6. Getting rate limit stats...")
         stats = client.get_rate_limit_stats()
 
-        if stats and 'rate_limit_statistics' in stats:
-            rl_stats = stats['rate_limit_statistics']
+        if stats and "rate_limit_statistics" in stats:
+            rl_stats = stats["rate_limit_statistics"]
             print(f"   Total requests: {rl_stats.get('total_requests', 0)}")
             print(f"   Total violations: {rl_stats.get('total_violations', 0)}")
 

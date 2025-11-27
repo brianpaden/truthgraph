@@ -43,10 +43,10 @@ class RateLimitConfig:
         """
         if self.config_path and Path(self.config_path).exists():
             try:
-                with open(self.config_path, 'r') as f:
+                with open(self.config_path, "r") as f:
                     config = yaml.safe_load(f)
                     logger.info(f"Loaded rate limit config from {self.config_path}")
-                    return config.get('rate_limits', {})
+                    return config.get("rate_limits", {})
             except Exception as e:
                 logger.error(f"Failed to load rate limit config: {e}")
                 return self._get_default_config()
@@ -61,17 +61,17 @@ class RateLimitConfig:
             Default configuration dictionary
         """
         return {
-            'default': '60/minute',
-            'endpoints': {
-                '/api/v1/verify': '5/minute',
-                '/api/v1/embed': '10/minute',
-                '/api/v1/search': '20/minute',
-                '/api/v1/nli': '10/minute',
-                '/api/v1/nli/batch': '5/minute',
-                '/api/v1/verdict/{claim_id}': '20/minute',
-                '/health': '100/minute',
+            "default": "60/minute",
+            "endpoints": {
+                "/api/v1/verify": "5/minute",
+                "/api/v1/embed": "10/minute",
+                "/api/v1/search": "20/minute",
+                "/api/v1/nli": "10/minute",
+                "/api/v1/nli/batch": "5/minute",
+                "/api/v1/verdict/{claim_id}": "20/minute",
+                "/health": "100/minute",
             },
-            'burst_multiplier': 1.5,  # Allow 50% burst above limit
+            "burst_multiplier": 1.5,  # Allow 50% burst above limit
         }
 
     def get_limit(self, endpoint: str) -> str:
@@ -84,16 +84,16 @@ class RateLimitConfig:
             Rate limit string (e.g., '5/minute')
         """
         # Try exact match first
-        if endpoint in self.config.get('endpoints', {}):
-            return self.config['endpoints'][endpoint]
+        if endpoint in self.config.get("endpoints", {}):
+            return self.config["endpoints"][endpoint]
 
         # Try pattern matching for parameterized routes
-        for pattern, limit in self.config.get('endpoints', {}).items():
+        for pattern, limit in self.config.get("endpoints", {}).items():
             if self._match_pattern(endpoint, pattern):
                 return limit
 
         # Fall back to default
-        return self.config.get('default', '60/minute')
+        return self.config.get("default", "60/minute")
 
     def _match_pattern(self, endpoint: str, pattern: str) -> bool:
         """Match endpoint against pattern with path parameters.
@@ -106,14 +106,14 @@ class RateLimitConfig:
             True if endpoint matches pattern
         """
         # Simple pattern matching for path parameters
-        endpoint_parts = endpoint.split('/')
-        pattern_parts = pattern.split('/')
+        endpoint_parts = endpoint.split("/")
+        pattern_parts = pattern.split("/")
 
         if len(endpoint_parts) != len(pattern_parts):
             return False
 
         for ep, pp in zip(endpoint_parts, pattern_parts):
-            if pp.startswith('{') and pp.endswith('}'):
+            if pp.startswith("{") and pp.endswith("}"):
                 # This is a parameter, accept any value
                 continue
             if ep != pp:
@@ -127,7 +127,7 @@ class RateLimitConfig:
         Returns:
             Burst multiplier (e.g., 1.5 for 50% burst)
         """
-        return self.config.get('burst_multiplier', 1.5)
+        return self.config.get("burst_multiplier", 1.5)
 
 
 class RateLimitMonitor:
@@ -179,8 +179,7 @@ class RateLimitMonitor:
             return self.violations.get(key, 0)
         else:
             return sum(
-                count for key, count in self.violations.items()
-                if key.startswith(f"{identifier}:")
+                count for key, count in self.violations.items() if key.startswith(f"{identifier}:")
             )
 
     def get_request_count(self, identifier: str, endpoint: Optional[str] = None) -> int:
@@ -198,8 +197,7 @@ class RateLimitMonitor:
             return self.requests.get(key, 0)
         else:
             return sum(
-                count for key, count in self.requests.items()
-                if key.startswith(f"{identifier}:")
+                count for key, count in self.requests.items() if key.startswith(f"{identifier}:")
             )
 
     def get_stats(self) -> Dict[str, Any]:
@@ -213,11 +211,11 @@ class RateLimitMonitor:
         total_requests = sum(self.requests.values())
 
         return {
-            'uptime_seconds': uptime,
-            'total_requests': total_requests,
-            'total_violations': total_violations,
-            'violation_rate': total_violations / total_requests if total_requests > 0 else 0,
-            'top_violators': self._get_top_violators(5),
+            "uptime_seconds": uptime,
+            "total_requests": total_requests,
+            "total_violations": total_violations,
+            "violation_rate": total_violations / total_requests if total_requests > 0 else 0,
+            "top_violators": self._get_top_violators(5),
         }
 
     def _get_top_violators(self, limit: int = 5) -> list:
@@ -229,11 +227,7 @@ class RateLimitMonitor:
         Returns:
             List of (identifier:endpoint, count) tuples
         """
-        sorted_violations = sorted(
-            self.violations.items(),
-            key=lambda x: x[1],
-            reverse=True
-        )
+        sorted_violations = sorted(self.violations.items(), key=lambda x: x[1], reverse=True)
         return sorted_violations[:limit]
 
 
@@ -311,7 +305,7 @@ def create_limiter(
     """
     if default_limits is None:
         config = get_rate_limit_config()
-        default_limits = [config.config.get('default', '60/minute')]
+        default_limits = [config.config.get("default", "60/minute")]
 
     return Limiter(
         key_func=get_identifier,

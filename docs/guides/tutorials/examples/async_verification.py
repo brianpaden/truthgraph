@@ -14,11 +14,10 @@ License: MIT
 """
 
 import asyncio
-from typing import List, Optional, Dict, Any
 from dataclasses import dataclass
-from datetime import datetime
-import httpx
+from typing import Any, Dict, List, Optional
 
+import httpx
 
 BASE_URL = "http://localhost:8000"
 TIMEOUT = 30.0
@@ -27,6 +26,7 @@ TIMEOUT = 30.0
 @dataclass
 class AsyncVerificationResult:
     """Async verification result container."""
+
     claim: str
     verdict: Optional[str]
     confidence: Optional[float]
@@ -47,7 +47,7 @@ class AsyncTruthGraphClient:
 
     def __init__(self, base_url: str = BASE_URL, timeout: float = TIMEOUT):
         """Initialize async client."""
-        self.base_url = base_url.rstrip('/')
+        self.base_url = base_url.rstrip("/")
         self.timeout = timeout
         self.client = httpx.AsyncClient(timeout=timeout)
 
@@ -58,10 +58,7 @@ class AsyncTruthGraphClient:
         await self.client.aclose()
 
     async def verify(
-        self,
-        claim: str,
-        max_evidence: int = 10,
-        confidence_threshold: float = 0.7
+        self, claim: str, max_evidence: int = 10, confidence_threshold: float = 0.7
     ) -> Optional[Dict[str, Any]]:
         """Verify a claim asynchronously."""
         try:
@@ -70,14 +67,14 @@ class AsyncTruthGraphClient:
                 json={
                     "claim": claim,
                     "max_evidence": max_evidence,
-                    "confidence_threshold": confidence_threshold
-                }
+                    "confidence_threshold": confidence_threshold,
+                },
             )
 
             if response.status_code == 200:
                 return response.json()
             elif response.status_code == 429:
-                retry_after = int(response.headers.get('Retry-After', 60))
+                retry_after = int(response.headers.get("Retry-After", 60))
                 await asyncio.sleep(retry_after)
                 return await self.verify(claim, max_evidence, confidence_threshold)
             else:
@@ -88,9 +85,7 @@ class AsyncTruthGraphClient:
             return None
 
     async def verify_batch(
-        self,
-        claims: List[str],
-        max_concurrent: int = 5
+        self, claims: List[str], max_concurrent: int = 5
     ) -> List[AsyncVerificationResult]:
         """
         Verify multiple claims concurrently with concurrency control.
@@ -114,10 +109,10 @@ class AsyncTruthGraphClient:
                 if result:
                     return AsyncVerificationResult(
                         claim=claim,
-                        verdict=result['verdict'],
-                        confidence=result['confidence'],
-                        evidence_count=len(result.get('evidence', [])),
-                        duration_ms=duration
+                        verdict=result["verdict"],
+                        confidence=result["confidence"],
+                        evidence_count=len(result.get("evidence", [])),
+                        duration_ms=duration,
                     )
                 else:
                     return AsyncVerificationResult(
@@ -126,7 +121,7 @@ class AsyncTruthGraphClient:
                         confidence=None,
                         evidence_count=0,
                         duration_ms=duration,
-                        error="Verification failed"
+                        error="Verification failed",
                     )
 
         # Create tasks for all claims
@@ -177,7 +172,7 @@ async def example_concurrent_verification():
         "Water boils at 100°C",
         "Python is a programming language",
         "The sky is blue",
-        "Cats are mammals"
+        "Cats are mammals",
     ]
 
     async with AsyncTruthGraphClient() as client:
@@ -210,8 +205,8 @@ async def example_with_rate_limiting():
         all_results = []
 
         for i in range(0, len(claims), batch_size):
-            batch = claims[i:i + batch_size]
-            print(f"\nBatch {i//batch_size + 1}: Processing {len(batch)} claims...")
+            batch = claims[i : i + batch_size]
+            print(f"\nBatch {i // batch_size + 1}: Processing {len(batch)} claims...")
 
             results = await client.verify_batch(batch, max_concurrent=batch_size)
             all_results.extend(results)

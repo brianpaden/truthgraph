@@ -14,9 +14,9 @@ License: MIT
 """
 
 import time
-from typing import Optional, Dict, Any
-import httpx
+from typing import Any, Dict, Optional
 
+import httpx
 
 # Configuration
 BASE_URL = "http://localhost:8000"
@@ -27,7 +27,7 @@ def verify_claim(
     claim: str,
     max_evidence: int = 10,
     confidence_threshold: float = 0.7,
-    search_mode: str = "hybrid"
+    search_mode: str = "hybrid",
 ) -> Optional[Dict[str, Any]]:
     """
     Verify a single claim using the TruthGraph API.
@@ -53,7 +53,7 @@ def verify_claim(
             "claim": claim,
             "max_evidence": max_evidence,
             "confidence_threshold": confidence_threshold,
-            "search_mode": search_mode
+            "search_mode": search_mode,
         }
 
         # Make request
@@ -62,7 +62,7 @@ def verify_claim(
 
             # Check for rate limiting
             if response.status_code == 429:
-                retry_after = int(response.headers.get('Retry-After', 60))
+                retry_after = int(response.headers.get("Retry-After", 60))
                 print(f"Rate limited. Please wait {retry_after} seconds.")
                 return None
 
@@ -105,45 +105,43 @@ def print_result(claim: str, result: Optional[Dict[str, Any]]):
         return
 
     # Verdict and confidence
-    verdict = result['verdict']
-    confidence = result['confidence']
+    verdict = result["verdict"]
+    confidence = result["confidence"]
 
     # Color-coded verdict display (for terminals supporting ANSI colors)
-    verdict_symbols = {
-        'SUPPORTED': '✓',
-        'REFUTED': '✗',
-        'INSUFFICIENT': '?'
-    }
+    verdict_symbols = {"SUPPORTED": "✓", "REFUTED": "✗", "INSUFFICIENT": "?"}
 
-    symbol = verdict_symbols.get(verdict, '?')
+    symbol = verdict_symbols.get(verdict, "?")
     print(f"\n{symbol} VERDICT: {verdict}")
     print(f"  Confidence: {confidence:.2%}")
     print(f"  Processing Time: {result.get('processing_time_ms', 0):.2f}ms")
 
     # Explanation
-    if 'explanation' in result:
+    if "explanation" in result:
         print(f"\n  Explanation: {result['explanation']}")
 
     # Evidence summary
-    evidence_count = len(result.get('evidence', []))
+    evidence_count = len(result.get("evidence", []))
     print(f"\n  Evidence Items: {evidence_count}")
 
     if evidence_count > 0:
         print("\n  Top Evidence:")
-        for i, evidence in enumerate(result['evidence'][:3], 1):
-            nli_label = evidence.get('nli_label', 'unknown')
-            nli_conf = evidence.get('nli_confidence', 0)
-            similarity = evidence.get('similarity', 0)
-            content = evidence.get('content', '')[:100]
+        for i, evidence in enumerate(result["evidence"][:3], 1):
+            nli_label = evidence.get("nli_label", "unknown")
+            nli_conf = evidence.get("nli_confidence", 0)
+            similarity = evidence.get("similarity", 0)
+            content = evidence.get("content", "")[:100]
 
             label_symbols = {
-                'entailment': '✓ Supports',
-                'contradiction': '✗ Refutes',
-                'neutral': '~ Neutral'
+                "entailment": "✓ Supports",
+                "contradiction": "✗ Refutes",
+                "neutral": "~ Neutral",
             }
             label_str = label_symbols.get(nli_label, nli_label)
 
-            print(f"\n  {i}. {label_str} (confidence: {nli_conf:.2%}, similarity: {similarity:.2%})")
+            print(
+                f"\n  {i}. {label_str} (confidence: {nli_conf:.2%}, similarity: {similarity:.2%})"
+            )
             print(f"     {content}...")
 
     print("\n" + "=" * 80)
@@ -161,7 +159,7 @@ def main():
         "Water boils at 100 degrees Celsius at sea level",
         "Python is a programming language created by Guido van Rossum",
         "The Great Wall of China is visible from space with the naked eye",
-        "Humans use only 10% of their brain"
+        "Humans use only 10% of their brain",
     ]
 
     print(f"\nVerifying {len(claims)} claims...")

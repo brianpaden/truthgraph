@@ -17,7 +17,7 @@ from sqlalchemy.orm import Session
 
 from ..db import get_db
 from ..models import ClaimCreate, ClaimListResponse, ClaimResponse
-from ..schemas import Claim, Verdict
+from ..schemas import Claim
 
 logger = logging.getLogger(__name__)
 router = APIRouter()
@@ -148,7 +148,9 @@ def list_claims(
                     "verdict": verification.verdict,
                     "confidence": verification.confidence,
                     "reasoning": verification.reasoning,
-                } if verification else None,
+                }
+                if verification
+                else None,
             )
         )
 

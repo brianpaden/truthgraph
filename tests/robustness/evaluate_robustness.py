@@ -225,18 +225,23 @@ def generate_summary_report(
     # Dimension summary
     dimension_summary = []
     for dimension, metrics in analyzer.metrics_by_dimension.items():
-        dimension_summary.append({
-            "dimension": dimension,
-            "base_accuracy": metrics.base_accuracy,
-            "variant_accuracy": metrics.variant_accuracy,
-            "degradation": metrics.accuracy_degradation,
-            "severity": "CRITICAL" if metrics.accuracy_degradation > 0.3
-            else "HIGH" if metrics.accuracy_degradation > 0.2
-            else "MEDIUM" if metrics.accuracy_degradation > 0.1
-            else "LOW",
-            "test_count": metrics.test_count,
-            "correct_count": metrics.correct_count,
-        })
+        dimension_summary.append(
+            {
+                "dimension": dimension,
+                "base_accuracy": metrics.base_accuracy,
+                "variant_accuracy": metrics.variant_accuracy,
+                "degradation": metrics.accuracy_degradation,
+                "severity": "CRITICAL"
+                if metrics.accuracy_degradation > 0.3
+                else "HIGH"
+                if metrics.accuracy_degradation > 0.2
+                else "MEDIUM"
+                if metrics.accuracy_degradation > 0.1
+                else "LOW",
+                "test_count": metrics.test_count,
+                "correct_count": metrics.correct_count,
+            }
+        )
 
     return {
         "metadata": {
@@ -247,9 +252,7 @@ def generate_summary_report(
         },
         "dimensions_evaluated": len(analyzer.metrics_by_dimension),
         "dimension_summary": dimension_summary,
-        "vulnerabilities_identified": sum(
-            len(v) for v in vulnerabilities.values()
-        ),
+        "vulnerabilities_identified": sum(len(v) for v in vulnerabilities.values()),
         "high_severity_issues": len(vulnerabilities.get("high_degradation", [])),
         "recommendations_count": len(recommendations),
     }
@@ -281,9 +284,7 @@ def main() -> None:
     vulnerabilities = analyzer.identify_vulnerabilities(threshold=0.15)
 
     # Generate recommendations
-    recommendations = analyzer.generate_improvement_recommendations(
-        vulnerabilities
-    )
+    recommendations = analyzer.generate_improvement_recommendations(vulnerabilities)
 
     # Generate JSON report
     json_report = analyzer.generate_json_report("robustness_report.json")

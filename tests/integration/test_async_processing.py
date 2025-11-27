@@ -1,16 +1,16 @@
 """Integration tests for async background processing (Feature 4.3)."""
 
 import asyncio
-from unittest.mock import AsyncMock, MagicMock, patch
+from unittest.mock import MagicMock
 
 import pytest
-from fastapi.testclient import TestClient
 
-from truthgraph.main import app
 from truthgraph.workers.task_queue import get_task_queue
 
 
-async def wait_for_condition(condition_func, max_wait=5.0, poll_interval=0.1, error_msg="Condition not met"):
+async def wait_for_condition(
+    condition_func, max_wait=5.0, poll_interval=0.1, error_msg="Condition not met"
+):
     """Poll for a condition to become true.
 
     Args:
@@ -205,7 +205,9 @@ async def test_task_status_tracking(task_queue):
 
 
 @pytest.mark.asyncio
-@pytest.mark.skip(reason="TTL cleanup requires manual trigger - cleanup loop runs every 300s by default")
+@pytest.mark.skip(
+    reason="TTL cleanup requires manual trigger - cleanup loop runs every 300s by default"
+)
 async def test_result_persistence_with_ttl(task_queue):
     """Test result storage with TTL expiration.
 
@@ -285,7 +287,9 @@ async def test_queue_statistics(task_queue):
         statuses = [await task_queue.get_task_status(t.task_id) for t in task_metas]
         return all(s.state.value == "completed" for s in statuses)
 
-    await wait_for_condition(all_stats_completed, max_wait=3.0, error_msg="Stats tasks did not complete")
+    await wait_for_condition(
+        all_stats_completed, max_wait=3.0, error_msg="Stats tasks did not complete"
+    )
 
     stats = task_queue.get_stats()
     assert stats["completed_tasks"] > 0
@@ -358,7 +362,9 @@ async def test_task_queue_resilience():
             statuses = [await queue.get_task_status(t.task_id) for t in task_metas]
             return all(s.state.value in ["completed", "failed"] for s in statuses)
 
-        await wait_for_condition(all_resilience_done, max_wait=3.0, error_msg="Resilience tasks did not finish")
+        await wait_for_condition(
+            all_resilience_done, max_wait=3.0, error_msg="Resilience tasks did not finish"
+        )
 
         # Check results
         assert failure_count == 3

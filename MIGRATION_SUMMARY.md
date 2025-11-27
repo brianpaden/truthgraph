@@ -29,7 +29,7 @@ Successfully migrated TruthGraph documentation to an industry-standard structure
 
 ### Phase 3: Create New Directory Structure ✅
 **New Directories Created**:
-```
+```text
 planning/agents/                    # Agent management docs
 planning/phases/phase_2/handoffs/   # Handoff subdirectory
 archive/phases/phase_1/features/    # Organized completions

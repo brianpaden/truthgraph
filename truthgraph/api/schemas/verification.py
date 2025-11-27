@@ -147,9 +147,7 @@ class VerificationResult(BaseModel):
     evidence: Annotated[
         list[EvidenceItem], Field(description="Evidence items analyzed during verification")
     ]
-    verified_at: Annotated[
-        datetime, Field(description="Timestamp when verification was completed")
-    ]
+    verified_at: Annotated[datetime, Field(description="Timestamp when verification was completed")]
     processing_time_ms: Annotated[
         int, Field(ge=0, description="Total processing time in milliseconds")
     ]
@@ -215,7 +213,8 @@ class TaskStatus(BaseModel):
     ]
     created_at: Annotated[datetime, Field(description="Timestamp when task was created")]
     completed_at: Annotated[
-        Optional[datetime], Field(default=None, description="Timestamp when task completed (if done)")
+        Optional[datetime],
+        Field(default=None, description="Timestamp when task completed (if done)"),
     ] = None
     result: Annotated[
         Optional[VerificationResult],
@@ -226,7 +225,12 @@ class TaskStatus(BaseModel):
     ] = None
     progress_percentage: Annotated[
         Optional[int],
-        Field(default=None, ge=0, le=100, description="Progress percentage for processing tasks (0-100)"),
+        Field(
+            default=None,
+            ge=0,
+            le=100,
+            description="Progress percentage for processing tasks (0-100)",
+        ),
     ] = None
 
     @field_validator("result")

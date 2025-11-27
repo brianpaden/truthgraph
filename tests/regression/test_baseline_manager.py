@@ -9,7 +9,6 @@ Usage:
 
 import json
 import tempfile
-from datetime import datetime
 from pathlib import Path
 
 import pytest
@@ -391,9 +390,7 @@ class TestBaselineManager:
         severities = [r.severity for r in regressions]
         assert "high" in severities or "critical" in severities
 
-    def test_save_history_entry(
-        self, baseline_manager, sample_baseline, temp_baseline_dir
-    ):
+    def test_save_history_entry(self, baseline_manager, sample_baseline, temp_baseline_dir):
         """Test saving history entry."""
         baseline_manager.save_history_entry(sample_baseline, [])
 

@@ -129,10 +129,7 @@ class TestAdversarialRobustness:
             adversarial_examples: Fixture with adversarial test data
         """
         test_cases = adversarial_examples.get("test_cases", [])
-        supported_count = sum(
-            1 for tc in test_cases
-            if tc.get("expected_verdict") == "SUPPORTED"
-        )
+        supported_count = sum(1 for tc in test_cases if tc.get("expected_verdict") == "SUPPORTED")
 
         # Most adversarial examples should be true claims
         assert supported_count >= len(test_cases) // 2
@@ -150,17 +147,17 @@ class TestAdversarialRobustness:
         assert len(test_cases) >= 10
 
         # Count total variations
-        total_variations = sum(
-            len(tc.get("adversarial_variations", []))
-            for tc in test_cases
-        )
+        total_variations = sum(len(tc.get("adversarial_variations", [])) for tc in test_cases)
         assert total_variations >= 20
 
-    @pytest.mark.parametrize("attack_type", [
-        "double_negation",
-        "contradiction_injection",
-        "scope_shift",
-    ])
+    @pytest.mark.parametrize(
+        "attack_type",
+        [
+            "double_negation",
+            "contradiction_injection",
+            "scope_shift",
+        ],
+    )
     def test_adversarial_attack_type_coverage(
         self,
         adversarial_examples: Dict[str, Any],

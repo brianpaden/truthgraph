@@ -26,8 +26,8 @@ def reset_singletons():
     See: https://github.com/encode/starlette/issues/440
     """
     # Import modules (not instances) to access their private singleton variables
-    import truthgraph.workers.task_queue as tq_module
     import truthgraph.monitoring.metrics_collector as mc_module
+    import truthgraph.workers.task_queue as tq_module
 
     # Import health checker module if it has singleton
     try:

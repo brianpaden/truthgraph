@@ -1,14 +1,12 @@
 """Unit tests for Worker statistics collector."""
 
-import asyncio
-from unittest.mock import AsyncMock, MagicMock, Mock, patch
-from datetime import datetime, UTC
+from unittest.mock import AsyncMock, Mock, patch
 
 import pytest
 
 from truthgraph.monitoring.collectors.worker_stats import WorkerStatsCollector
 from truthgraph.monitoring.metrics_collector import MetricsCollector
-from truthgraph.workers.task_status import TaskMetadata, TaskState
+from truthgraph.workers.task_status import TaskMetadata
 
 
 @pytest.fixture
@@ -62,7 +60,9 @@ class TestWorkerStatsCollector:
         mock_metrics_collector.set_gauge.assert_not_called()
 
     @pytest.mark.asyncio
-    async def test_collect_stats_basic_metrics(self, worker_collector, mock_metrics_collector, mock_task_queue):
+    async def test_collect_stats_basic_metrics(
+        self, worker_collector, mock_metrics_collector, mock_task_queue
+    ):
         """Test basic metrics collection."""
         # Setup task queue with no tasks
         mock_task_queue.tasks = {}
@@ -76,7 +76,9 @@ class TestWorkerStatsCollector:
         mock_metrics_collector.set_gauge.assert_any_call("workers.idle.count", 5)
 
     @pytest.mark.asyncio
-    async def test_collect_stats_with_active_workers(self, worker_collector, mock_metrics_collector, mock_task_queue):
+    async def test_collect_stats_with_active_workers(
+        self, worker_collector, mock_metrics_collector, mock_task_queue
+    ):
         """Test metrics collection with active workers."""
         # Create mock task metadata
         task1 = Mock(spec=TaskMetadata)
@@ -105,7 +107,9 @@ class TestWorkerStatsCollector:
         mock_metrics_collector.set_gauge.assert_any_call("queue.tasks.processing", 2)
 
     @pytest.mark.asyncio
-    async def test_collect_stats_task_counts(self, worker_collector, mock_metrics_collector, mock_task_queue):
+    async def test_collect_stats_task_counts(
+        self, worker_collector, mock_metrics_collector, mock_task_queue
+    ):
         """Test task state counting."""
         # Create tasks with different states
         processing_task = Mock(spec=TaskMetadata)
@@ -134,7 +138,9 @@ class TestWorkerStatsCollector:
         mock_metrics_collector.increment_counter.assert_any_call("queue.tasks.failed", 1)
 
     @pytest.mark.asyncio
-    async def test_collect_stats_error_rate(self, worker_collector, mock_metrics_collector, mock_task_queue):
+    async def test_collect_stats_error_rate(
+        self, worker_collector, mock_metrics_collector, mock_task_queue
+    ):
         """Test error rate calculation."""
         # Create 8 completed and 2 failed tasks (20% error rate)
         mock_task_queue.tasks = {}
@@ -157,7 +163,9 @@ class TestWorkerStatsCollector:
         mock_metrics_collector.set_gauge.assert_any_call("task.error.rate", 20.0)
 
     @pytest.mark.asyncio
-    async def test_collect_stats_zero_error_rate(self, worker_collector, mock_metrics_collector, mock_task_queue):
+    async def test_collect_stats_zero_error_rate(
+        self, worker_collector, mock_metrics_collector, mock_task_queue
+    ):
         """Test error rate when no tasks have finished."""
         mock_task_queue.tasks = {}
 
@@ -310,7 +318,9 @@ class TestWorkerStatsCollector:
             assert "error" in details
 
     @pytest.mark.asyncio
-    async def test_collect_stats_handles_exception(self, worker_collector, mock_metrics_collector, mock_task_queue):
+    async def test_collect_stats_handles_exception(
+        self, worker_collector, mock_metrics_collector, mock_task_queue
+    ):
         """Test that collection handles exceptions gracefully."""
         mock_task_queue.queue.qsize.side_effect = Exception("Queue error")
 
@@ -318,7 +328,9 @@ class TestWorkerStatsCollector:
         await worker_collector.collect_stats()
 
     @pytest.mark.asyncio
-    async def test_throughput_calculation(self, worker_collector, mock_metrics_collector, mock_task_queue):
+    async def test_throughput_calculation(
+        self, worker_collector, mock_metrics_collector, mock_task_queue
+    ):
         """Test throughput calculation over time."""
         import time
 
@@ -337,6 +349,9 @@ class TestWorkerStatsCollector:
 
         # Should calculate throughput (1 task / 11 seconds ≈ 0.091)
         # Verify throughput was recorded
-        calls = [call for call in mock_metrics_collector.set_gauge.call_args_list
-                 if call[0][0] == "queue.throughput.tasks_per_second"]
+        calls = [
+            call
+            for call in mock_metrics_collector.set_gauge.call_args_list
+            if call[0][0] == "queue.throughput.tasks_per_second"
+        ]
         assert len(calls) > 0

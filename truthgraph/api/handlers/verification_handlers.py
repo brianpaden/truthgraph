@@ -8,7 +8,6 @@ This replaces the simplified in-memory implementation from Feature 4.1.
 """
 
 import uuid
-from datetime import UTC, datetime
 from typing import Optional
 
 import structlog
@@ -163,7 +162,9 @@ class VerificationHandler:
             claim_uuid=claim_uuid,
             original_claim_text=request.claim_text,
             corpus_ids=request.corpus_ids,
-            validation_warnings=validation_result.warnings if validation_result.has_warnings() else None,
+            validation_warnings=validation_result.warnings
+            if validation_result.has_warnings()
+            else None,
             top_k_evidence=options.max_evidence_items,
         )
 

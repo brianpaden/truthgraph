@@ -6,9 +6,9 @@ from unittest.mock import AsyncMock, MagicMock, patch
 import pytest
 
 from cli.metrics_export import (
+    export_metrics,
     format_csv,
     format_json,
-    export_metrics,
 )
 
 
@@ -91,11 +91,7 @@ class TestExportMetrics:
 
     async def test_export_metrics_json(self):
         """Test JSON format export."""
-        mock_data = {
-            "metrics": {
-                "api.requests.total": {"value": 100, "timestamp": 123456}
-            }
-        }
+        mock_data = {"metrics": {"api.requests.total": {"value": 100, "timestamp": 123456}}}
 
         with patch("cli.metrics_export.fetch_metrics", new_callable=AsyncMock) as mock_fetch:
             mock_fetch.return_value = mock_data
@@ -122,11 +118,7 @@ class TestExportMetrics:
 
     async def test_export_metrics_csv(self):
         """Test CSV format export."""
-        mock_data = {
-            "metrics": {
-                "api.requests.total": {"value": 100, "timestamp": 123456}
-            }
-        }
+        mock_data = {"metrics": {"api.requests.total": {"value": 100, "timestamp": 123456}}}
 
         with patch("cli.metrics_export.fetch_metrics", new_callable=AsyncMock) as mock_fetch:
             mock_fetch.return_value = mock_data
@@ -166,7 +158,9 @@ class TestExportMetrics:
         import httpx
 
         with patch("cli.metrics_export.fetch_metrics", new_callable=AsyncMock) as mock_fetch:
-            error = httpx.HTTPStatusError("404", request=MagicMock(), response=MagicMock(status_code=404, text="Not found"))
+            error = httpx.HTTPStatusError(
+                "404", request=MagicMock(), response=MagicMock(status_code=404, text="Not found")
+            )
             mock_fetch.side_effect = error
 
             output, exit_code = await export_metrics()
@@ -176,11 +170,7 @@ class TestExportMetrics:
 
     async def test_export_metrics_custom_timeout(self):
         """Test custom timeout parameter."""
-        mock_data = {
-            "metrics": {
-                "api.requests.total": {"value": 100, "timestamp": 123456}
-            }
-        }
+        mock_data = {"metrics": {"api.requests.total": {"value": 100, "timestamp": 123456}}}
 
         with patch("cli.metrics_export.fetch_metrics", new_callable=AsyncMock) as mock_fetch:
             mock_fetch.return_value = mock_data

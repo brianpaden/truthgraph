@@ -1,8 +1,6 @@
 """Unit tests for Process statistics collector."""
 
-import asyncio
-import gc
-from unittest.mock import AsyncMock, MagicMock, Mock, patch
+from unittest.mock import AsyncMock, Mock, patch
 
 import pytest
 
@@ -141,7 +139,9 @@ class TestProcessStatsCollector:
         mock_metrics_collector.set_gauge.assert_any_call("db.connection.pool.idle", 7)
 
     @pytest.mark.asyncio
-    async def test_collect_database_stats_unavailable(self, process_collector, mock_metrics_collector):
+    async def test_collect_database_stats_unavailable(
+        self, process_collector, mock_metrics_collector
+    ):
         """Test database stats when database is unavailable."""
         with patch("truthgraph.db.engine", side_effect=ImportError()):
             # Should not raise exception
@@ -150,11 +150,21 @@ class TestProcessStatsCollector:
     @pytest.mark.asyncio
     async def test_collect_stats(self, process_collector, mock_metrics_collector):
         """Test that collect_stats runs all collectors."""
-        with patch.object(process_collector, "collect_process_stats", new_callable=AsyncMock) as mock_process:
-            with patch.object(process_collector, "collect_gc_stats", new_callable=AsyncMock) as mock_gc:
-                with patch.object(process_collector, "collect_asyncio_stats", new_callable=AsyncMock) as mock_asyncio:
-                    with patch.object(process_collector, "collect_event_loop_health", new_callable=AsyncMock) as mock_event_loop:
-                        with patch.object(process_collector, "collect_database_stats", new_callable=AsyncMock) as mock_db:
+        with patch.object(
+            process_collector, "collect_process_stats", new_callable=AsyncMock
+        ) as mock_process:
+            with patch.object(
+                process_collector, "collect_gc_stats", new_callable=AsyncMock
+            ) as mock_gc:
+                with patch.object(
+                    process_collector, "collect_asyncio_stats", new_callable=AsyncMock
+                ) as mock_asyncio:
+                    with patch.object(
+                        process_collector, "collect_event_loop_health", new_callable=AsyncMock
+                    ) as mock_event_loop:
+                        with patch.object(
+                            process_collector, "collect_database_stats", new_callable=AsyncMock
+                        ) as mock_db:
                             await process_collector.collect_stats()
 
         # Verify all collectors were called
@@ -305,7 +315,9 @@ class TestProcessStatsCollector:
         assert "error" in details
 
     @pytest.mark.asyncio
-    async def test_collect_stats_handles_exceptions(self, process_collector, mock_metrics_collector):
+    async def test_collect_stats_handles_exceptions(
+        self, process_collector, mock_metrics_collector
+    ):
         """Test that collect_stats handles exceptions in individual collectors."""
         with patch.object(
             process_collector, "collect_process_stats", side_effect=Exception("Error")

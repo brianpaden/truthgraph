@@ -8,10 +8,10 @@ This module provides core functionality for:
 """
 
 import json
-from dataclasses import dataclass, field, asdict
+from dataclasses import asdict, dataclass, field
 from datetime import datetime
 from pathlib import Path
-from typing import Any, Dict, List, Optional, Tuple
+from typing import Any, Dict, List
 
 import structlog
 
@@ -132,9 +132,7 @@ class RobustnessAnalyzer:
             confidence_variance=confidence_variance,
             test_count=total,
             correct_count=correct,
-            failed_variants=[
-                r.test_id for r in dimension_results if not r.is_correct
-            ],
+            failed_variants=[r.test_id for r in dimension_results if not r.is_correct],
         )
 
         self.metrics_by_dimension[dimension] = metrics
@@ -162,35 +160,39 @@ class RobustnessAnalyzer:
         # High degradation vulnerabilities
         for dimension, metrics in self.metrics_by_dimension.items():
             if metrics.accuracy_degradation >= threshold:
-                vulnerabilities["high_degradation"].append({
-                    "dimension": dimension,
-                    "degradation": metrics.accuracy_degradation,
-                    "base_accuracy": metrics.base_accuracy,
-                    "variant_accuracy": metrics.variant_accuracy,
-                    "severity": self._calculate_severity(
-                        metrics.accuracy_degradation
-                    ),
-                })
+                vulnerabilities["high_degradation"].append(
+                    {
+                        "dimension": dimension,
+                        "degradation": metrics.accuracy_degradation,
+                        "base_accuracy": metrics.base_accuracy,
+                        "variant_accuracy": metrics.variant_accuracy,
+                        "severity": self._calculate_severity(metrics.accuracy_degradation),
+                    }
+                )
 
         # Low confidence patterns
         for result in self.results:
             if result.confidence < 0.5 and not result.is_correct:
-                vulnerabilities["low_confidence"].append({
-                    "test_id": result.test_id,
-                    "dimension": result.dimension,
-                    "confidence": result.confidence,
-                    "variant_type": result.variant_type,
-                })
+                vulnerabilities["low_confidence"].append(
+                    {
+                        "test_id": result.test_id,
+                        "dimension": result.dimension,
+                        "confidence": result.confidence,
+                        "variant_type": result.variant_type,
+                    }
+                )
 
         # Category-specific vulnerabilities
         category_performance = self._analyze_by_category()
         for category, metrics_dict in category_performance.items():
             if metrics_dict["degradation"] >= threshold:
-                vulnerabilities["category_specific"].append({
-                    "category": category,
-                    "degradation": metrics_dict["degradation"],
-                    "accuracy": metrics_dict["accuracy"],
-                })
+                vulnerabilities["category_specific"].append(
+                    {
+                        "category": category,
+                        "degradation": metrics_dict["degradation"],
+                        "accuracy": metrics_dict["accuracy"],
+                    }
+                )
 
         # Variant pattern analysis
         pattern_analysis = self._analyze_variant_patterns()
@@ -214,45 +216,47 @@ class RobustnessAnalyzer:
 
         # High degradation recommendations
         for vuln in vulnerabilities.get("high_degradation", []):
-            recommendations.append({
-                "priority": "CRITICAL" if vuln["degradation"] > 0.3 else "HIGH",
-                "area": vuln["dimension"],
-                "issue": f"Accuracy degradation of {vuln['degradation']:.1%}",
-                "recommendation": self._get_degradation_recommendation(
-                    vuln["dimension"]
-                ),
-                "expected_impact": "High",
-                "effort": "Medium",
-            })
+            recommendations.append(
+                {
+                    "priority": "CRITICAL" if vuln["degradation"] > 0.3 else "HIGH",
+                    "area": vuln["dimension"],
+                    "issue": f"Accuracy degradation of {vuln['degradation']:.1%}",
+                    "recommendation": self._get_degradation_recommendation(vuln["dimension"]),
+                    "expected_impact": "High",
+                    "effort": "Medium",
+                }
+            )
 
         # Low confidence recommendations
         low_conf_count = len(vulnerabilities.get("low_confidence", []))
         if low_conf_count > 0:
-            recommendations.append({
-                "priority": "MEDIUM",
-                "area": "Model Confidence Calibration",
-                "issue": f"{low_conf_count} test cases show low confidence with incorrect predictions",
-                "recommendation": "Implement confidence threshold tuning and uncertainty estimation",
-                "expected_impact": "Medium",
-                "effort": "Medium",
-            })
+            recommendations.append(
+                {
+                    "priority": "MEDIUM",
+                    "area": "Model Confidence Calibration",
+                    "issue": f"{low_conf_count} test cases show low confidence with incorrect predictions",
+                    "recommendation": "Implement confidence threshold tuning and uncertainty estimation",
+                    "expected_impact": "Medium",
+                    "effort": "Medium",
+                }
+            )
 
         # Category-specific recommendations
         for vuln in vulnerabilities.get("category_specific", []):
-            recommendations.append({
-                "priority": "MEDIUM",
-                "area": f"{vuln['category'].title()} Category",
-                "issue": f"Degradation of {vuln['degradation']:.1%} in {vuln['category']} category",
-                "recommendation": f"Add domain-specific training data for {vuln['category']}",
-                "expected_impact": "Medium",
-                "effort": "High",
-            })
+            recommendations.append(
+                {
+                    "priority": "MEDIUM",
+                    "area": f"{vuln['category'].title()} Category",
+                    "issue": f"Degradation of {vuln['degradation']:.1%} in {vuln['category']} category",
+                    "recommendation": f"Add domain-specific training data for {vuln['category']}",
+                    "expected_impact": "Medium",
+                    "effort": "High",
+                }
+            )
 
         # Sort by priority
         priority_order = {"CRITICAL": 0, "HIGH": 1, "MEDIUM": 2, "LOW": 3}
-        recommendations.sort(
-            key=lambda x: priority_order.get(x["priority"], 999)
-        )
+        recommendations.sort(key=lambda x: priority_order.get(x["priority"], 999))
 
         return recommendations
 
@@ -321,14 +325,19 @@ class RobustnessAnalyzer:
             total = len(results)
             failure_rate = failure_count / total if total > 0 else 0.0
 
-            patterns.append({
-                "variant_type": variant_type,
-                "total_tests": total,
-                "failures": failure_count,
-                "failure_rate": failure_rate,
-                "severity": "HIGH" if failure_rate > 0.5 else "MEDIUM"
-                if failure_rate > 0.3 else "LOW",
-            })
+            patterns.append(
+                {
+                    "variant_type": variant_type,
+                    "total_tests": total,
+                    "failures": failure_count,
+                    "failure_rate": failure_rate,
+                    "severity": "HIGH"
+                    if failure_rate > 0.5
+                    else "MEDIUM"
+                    if failure_rate > 0.3
+                    else "LOW",
+                }
+            )
 
         # Sort by failure rate
         patterns.sort(key=lambda x: x["failure_rate"], reverse=True)
@@ -354,12 +363,9 @@ class RobustnessAnalyzer:
                 "overall_accuracy": self._calculate_overall_accuracy(),
             },
             "metrics_by_dimension": {
-                dim: metrics.to_dict()
-                for dim, metrics in self.metrics_by_dimension.items()
+                dim: metrics.to_dict() for dim, metrics in self.metrics_by_dimension.items()
             },
-            "results_sample": [
-                r.to_dict() for r in self.results[:10]
-            ],
+            "results_sample": [r.to_dict() for r in self.results[:10]],
         }
 
         # Write report
@@ -401,74 +407,92 @@ class RobustnessAnalyzer:
         ]
 
         # Dimension metrics
-        report_lines.extend([
-            "## Robustness by Dimension",
-            "",
-        ])
+        report_lines.extend(
+            [
+                "## Robustness by Dimension",
+                "",
+            ]
+        )
 
         for dimension, metrics in self.metrics_by_dimension.items():
-            report_lines.extend([
-                f"### {dimension.title()}",
-                "",
-                f"- **Base Accuracy**: {metrics.base_accuracy:.1%}",
-                f"- **Variant Accuracy**: {metrics.variant_accuracy:.1%}",
-                f"- **Degradation**: {metrics.accuracy_degradation:.1%}",
-                f"- **Test Count**: {metrics.test_count}",
-                f"- **Correct**: {metrics.correct_count}",
-                f"- **Confidence Variance**: {metrics.confidence_variance:.4f}",
-                "",
-            ])
+            report_lines.extend(
+                [
+                    f"### {dimension.title()}",
+                    "",
+                    f"- **Base Accuracy**: {metrics.base_accuracy:.1%}",
+                    f"- **Variant Accuracy**: {metrics.variant_accuracy:.1%}",
+                    f"- **Degradation**: {metrics.accuracy_degradation:.1%}",
+                    f"- **Test Count**: {metrics.test_count}",
+                    f"- **Correct**: {metrics.correct_count}",
+                    f"- **Confidence Variance**: {metrics.confidence_variance:.4f}",
+                    "",
+                ]
+            )
 
         # Vulnerabilities
-        report_lines.extend([
-            "## Identified Vulnerabilities",
-            "",
-        ])
+        report_lines.extend(
+            [
+                "## Identified Vulnerabilities",
+                "",
+            ]
+        )
 
         if vulnerabilities["high_degradation"]:
-            report_lines.extend([
-                "### High Accuracy Degradation",
-                "",
-            ])
-            for vuln in vulnerabilities["high_degradation"]:
-                report_lines.extend([
-                    f"- **{vuln['dimension'].title()}**",
-                    f"  - Degradation: {vuln['degradation']:.1%}",
-                    f"  - Severity: {vuln['severity']}",
+            report_lines.extend(
+                [
+                    "### High Accuracy Degradation",
                     "",
-                ])
+                ]
+            )
+            for vuln in vulnerabilities["high_degradation"]:
+                report_lines.extend(
+                    [
+                        f"- **{vuln['dimension'].title()}**",
+                        f"  - Degradation: {vuln['degradation']:.1%}",
+                        f"  - Severity: {vuln['severity']}",
+                        "",
+                    ]
+                )
 
         if vulnerabilities["category_specific"]:
-            report_lines.extend([
-                "### Category-Specific Issues",
-                "",
-            ])
-            for vuln in vulnerabilities["category_specific"]:
-                report_lines.extend([
-                    f"- **{vuln['category'].title()}**",
-                    f"  - Degradation: {vuln['degradation']:.1%}",
+            report_lines.extend(
+                [
+                    "### Category-Specific Issues",
                     "",
-                ])
+                ]
+            )
+            for vuln in vulnerabilities["category_specific"]:
+                report_lines.extend(
+                    [
+                        f"- **{vuln['category'].title()}**",
+                        f"  - Degradation: {vuln['degradation']:.1%}",
+                        "",
+                    ]
+                )
 
         # Recommendations
-        report_lines.extend([
-            "## Improvement Recommendations",
-            "",
-        ])
+        report_lines.extend(
+            [
+                "## Improvement Recommendations",
+                "",
+            ]
+        )
 
         for idx, rec in enumerate(recommendations, 1):
-            report_lines.extend([
-                f"### {idx}. {rec['area']} ({rec['priority']})",
-                "",
-                f"**Issue**: {rec['issue']}",
-                "",
-                f"**Recommendation**: {rec['recommendation']}",
-                "",
-                f"**Expected Impact**: {rec['expected_impact']}",
-                "",
-                f"**Effort**: {rec['effort']}",
-                "",
-            ])
+            report_lines.extend(
+                [
+                    f"### {idx}. {rec['area']} ({rec['priority']})",
+                    "",
+                    f"**Issue**: {rec['issue']}",
+                    "",
+                    f"**Recommendation**: {rec['recommendation']}",
+                    "",
+                    f"**Expected Impact**: {rec['expected_impact']}",
+                    "",
+                    f"**Effort**: {rec['effort']}",
+                    "",
+                ]
+            )
 
         report_content = "\n".join(report_lines)
 

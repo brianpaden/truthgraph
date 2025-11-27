@@ -3,8 +3,6 @@
 Tests the main ClaimValidator class that orchestrates all validation checks.
 """
 
-import pytest
-
 from truthgraph.validation import ClaimValidator, ValidationStatus
 
 

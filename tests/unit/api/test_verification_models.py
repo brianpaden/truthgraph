@@ -21,7 +21,6 @@ from truthgraph.api.schemas.verification import (
     VerifyClaimRequest,
 )
 
-
 # ===== EvidenceItem Tests =====
 
 
@@ -74,9 +73,7 @@ class TestEvidenceItem:
     def test_evidence_text_too_long_fails(self):
         """Test that text exceeding max length is rejected."""
         with pytest.raises(ValidationError) as exc_info:
-            EvidenceItem(
-                id="test", text="x" * 10001, source="source", relevance=0.5
-            )
+            EvidenceItem(id="test", text="x" * 10001, source="source", relevance=0.5)
         errors = exc_info.value.errors()
         assert any("text" in str(error["loc"]) for error in errors)
 
@@ -84,30 +81,22 @@ class TestEvidenceItem:
         """Test that relevance scores outside [0, 1] are rejected."""
         # Test negative relevance
         with pytest.raises(ValidationError) as exc_info:
-            EvidenceItem(
-                id="test", text="text", source="source", relevance=-0.1
-            )
+            EvidenceItem(id="test", text="text", source="source", relevance=-0.1)
         errors = exc_info.value.errors()
         assert any("relevance" in str(error["loc"]) for error in errors)
 
         # Test relevance > 1
         with pytest.raises(ValidationError) as exc_info:
-            EvidenceItem(
-                id="test", text="text", source="source", relevance=1.5
-            )
+            EvidenceItem(id="test", text="text", source="source", relevance=1.5)
         errors = exc_info.value.errors()
         assert any("relevance" in str(error["loc"]) for error in errors)
 
     def test_relevance_boundaries_valid(self):
         """Test that relevance scores at boundaries (0 and 1) are valid."""
-        evidence_min = EvidenceItem(
-            id="test1", text="text", source="source", relevance=0.0
-        )
+        evidence_min = EvidenceItem(id="test1", text="text", source="source", relevance=0.0)
         assert evidence_min.relevance == 0.0
 
-        evidence_max = EvidenceItem(
-            id="test2", text="text", source="source", relevance=1.0
-        )
+        evidence_max = EvidenceItem(id="test2", text="text", source="source", relevance=1.0)
         assert evidence_max.relevance == 1.0
 
     def test_url_validation_valid_urls(self):
@@ -379,9 +368,7 @@ class TestVerifyClaimRequest:
 
     def test_valid_request_minimal(self):
         """Test creating request with minimal fields."""
-        request = VerifyClaimRequest(
-            claim_id="claim_123", claim_text="The Earth is round"
-        )
+        request = VerifyClaimRequest(claim_id="claim_123", claim_text="The Earth is round")
         assert request.claim_id == "claim_123"
         assert request.claim_text == "The Earth is round"
         assert request.corpus_ids is None
@@ -403,9 +390,7 @@ class TestVerifyClaimRequest:
 
     def test_claim_text_strips_whitespace(self):
         """Test that claim text whitespace is stripped."""
-        request = VerifyClaimRequest(
-            claim_id="test", claim_text="  The Earth is round  "
-        )
+        request = VerifyClaimRequest(claim_id="test", claim_text="  The Earth is round  ")
         assert request.claim_text == "The Earth is round"
 
     def test_claim_text_empty_fails(self):
@@ -449,26 +434,20 @@ class TestVerifyClaimRequest:
     def test_corpus_ids_empty_list_fails(self):
         """Test that empty corpus_ids list is rejected."""
         with pytest.raises(ValidationError) as exc_info:
-            VerifyClaimRequest(
-                claim_id="test", claim_text="test claim", corpus_ids=[]
-            )
+            VerifyClaimRequest(claim_id="test", claim_text="test claim", corpus_ids=[])
         errors = exc_info.value.errors()
         assert any("corpus_ids" in str(error["loc"]) for error in errors)
 
     def test_corpus_ids_empty_string_fails(self):
         """Test that corpus_ids with empty string is rejected."""
         with pytest.raises(ValidationError) as exc_info:
-            VerifyClaimRequest(
-                claim_id="test", claim_text="test claim", corpus_ids=["wiki", ""]
-            )
+            VerifyClaimRequest(claim_id="test", claim_text="test claim", corpus_ids=["wiki", ""])
         errors = exc_info.value.errors()
         assert any("corpus_ids" in str(error["loc"]) for error in errors)
 
     def test_corpus_ids_none_valid(self):
         """Test that corpus_ids can be None."""
-        request = VerifyClaimRequest(
-            claim_id="test", claim_text="test claim", corpus_ids=None
-        )
+        request = VerifyClaimRequest(claim_id="test", claim_text="test claim", corpus_ids=None)
         assert request.corpus_ids is None
 
     def test_serialization_deserialization(self):
@@ -517,9 +496,7 @@ class TestVerificationResult:
 
     def test_valid_result_with_evidence(self):
         """Test creating result with evidence items."""
-        evidence_item = EvidenceItem(
-            id="ev1", text="Evidence text", source="Source", relevance=0.9
-        )
+        evidence_item = EvidenceItem(id="ev1", text="Evidence text", source="Source", relevance=0.9)
         result = VerificationResult(
             claim_id="claim_456",
             claim_text="Test claim with evidence",
@@ -814,9 +791,7 @@ class TestModelIntegration:
             claim_id="integration_test",
             claim_text="Integration test claim",
             corpus_ids=["test_corpus"],
-            options=VerificationOptions(
-                max_evidence_items=5, confidence_threshold=0.7
-            ),
+            options=VerificationOptions(max_evidence_items=5, confidence_threshold=0.7),
         )
 
         # Create evidence items

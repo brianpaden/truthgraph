@@ -95,7 +95,7 @@ For complete agent list, see [Agent Registry](planning/agents/AGENT_REGISTRY.md)
 - **General**: Use kebab-case for new documents
 
 ### Directory Organization
-```
+```text
 planning/           # Active planning
 ├── agents/         # Agent management
 ├── phases/         # Phase-specific planning

@@ -79,8 +79,10 @@ class TestParaphraseRobustness:
                 paraphrase_types.add(variation.get("type"))
 
         assert len(paraphrase_types) > 0
-        assert "synonym_substitution" in paraphrase_types or \
-               "structural_rearrangement" in paraphrase_types
+        assert (
+            "synonym_substitution" in paraphrase_types
+            or "structural_rearrangement" in paraphrase_types
+        )
 
     def test_paraphrase_semantic_equivalence(
         self,
@@ -135,16 +137,17 @@ class TestParaphraseRobustness:
         assert len(test_cases) >= 10
 
         # Count total variations
-        total_variations = sum(
-            len(tc.get("variations", [])) for tc in test_cases
-        )
+        total_variations = sum(len(tc.get("variations", [])) for tc in test_cases)
         assert total_variations >= 20
 
-    @pytest.mark.parametrize("paraphrase_type", [
-        "synonym_substitution",
-        "structural_rearrangement",
-        "pronoun_variation",
-    ])
+    @pytest.mark.parametrize(
+        "paraphrase_type",
+        [
+            "synonym_substitution",
+            "structural_rearrangement",
+            "pronoun_variation",
+        ],
+    )
     def test_paraphrase_type_coverage(
         self,
         paraphrase_examples: Dict[str, Any],

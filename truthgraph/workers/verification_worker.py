@@ -16,8 +16,8 @@ from sqlalchemy.orm import Session
 from truthgraph.api.schemas.evidence import EvidenceItem
 from truthgraph.api.schemas.verification import VerificationResult
 from truthgraph.services.verification_pipeline_service import (
-    VerificationPipelineService,
     VerdictLabel,
+    VerificationPipelineService,
     get_verification_pipeline_service,
 )
 from truthgraph.workers.task_status import TaskMetadata
@@ -220,9 +220,7 @@ class VerificationWorker:
                 await asyncio.sleep(backoff)
 
         # Should never reach here, but handle it
-        raise TemporaryError(
-            f"Verification failed after {self.max_retries} attempts"
-        )
+        raise TemporaryError(f"Verification failed after {self.max_retries} attempts")
 
     def _convert_to_api_result(
         self,

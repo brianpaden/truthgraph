@@ -1,15 +1,13 @@
 """Unit tests for CLI health_check module."""
 
-import asyncio
-import json
 from unittest.mock import AsyncMock, MagicMock, patch
 
 import pytest
 
 from cli.health_check import (
+    check_health,
     format_uptime,
     get_status_color,
-    check_health,
 )
 
 
@@ -185,9 +183,10 @@ class TestCheckHealth:
             "services": {},
         }
 
-        with patch("cli.health_check.httpx.AsyncClient") as mock_client, patch(
-            "builtins.print"
-        ) as mock_print:
+        with (
+            patch("cli.health_check.httpx.AsyncClient") as mock_client,
+            patch("builtins.print") as mock_print,
+        ):
             mock_instance = AsyncMock()
             mock_instance.get = AsyncMock(
                 return_value=MagicMock(

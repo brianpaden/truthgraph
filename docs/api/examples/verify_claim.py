@@ -12,10 +12,8 @@ Usage:
 
 import asyncio
 import time
-from typing import Optional
 
 import httpx
-
 
 BASE_URL = "http://localhost:8000"
 
@@ -104,9 +102,7 @@ async def async_verify_with_polling(claim_id: str, claim_text: str):
 
         for attempt in range(1, max_attempts + 1):
             # Check verdict endpoint
-            verdict_response = await client.get(
-                f"{BASE_URL}/api/v1/verdicts/{claim_id}"
-            )
+            verdict_response = await client.get(f"{BASE_URL}/api/v1/verdicts/{claim_id}")
 
             if verdict_response.status_code == 200:
                 # Verification complete
@@ -160,7 +156,7 @@ async def task_status_polling(task_id: str):
                 print(f"  Progress: {task.get('progress_percentage', 0)}%")
 
                 if task["status"] == "completed":
-                    print(f"  ✓ Task completed!")
+                    print("  ✓ Task completed!")
                     print(f"  Verdict: {task['result']['verdict']}")
                     break
                 elif task["status"] == "failed":
@@ -290,7 +286,7 @@ async def nli_batch():
 
         for i, result in enumerate(data["results"]):
             premise, hypothesis = pairs[i]
-            print(f"{i+1}. Hypothesis: {hypothesis}")
+            print(f"{i + 1}. Hypothesis: {hypothesis}")
             print(f"   Premise: {premise}")
             print(f"   Label: {result['label']} ({result['confidence']:.2%})")
             print()

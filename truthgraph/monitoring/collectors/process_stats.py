@@ -7,7 +7,6 @@ query latency, and asyncio event loop performance.
 import asyncio
 import gc
 import logging
-import threading
 import time
 from typing import Any
 
@@ -115,9 +114,7 @@ class ProcessStatsCollector:
             gc_counts = gc.get_count()
 
             # Calculate collections since last check
-            collections = [
-                gc_counts[i] - self._last_gc_counts[i] for i in range(len(gc_counts))
-            ]
+            collections = [gc_counts[i] - self._last_gc_counts[i] for i in range(len(gc_counts))]
 
             # Record total collections
             total_collections = sum(collections)

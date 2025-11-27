@@ -12,7 +12,6 @@ Each validator returns a ValidationResult indicating success, warnings, or failu
 
 import re
 import unicodedata
-from typing import Optional
 
 from truthgraph.validation.error_codes import (
     EMPTY_TEXT,

@@ -175,17 +175,11 @@ class TestDetailedHealthResponse:
     def test_detailed_health_response_creation(self):
         """Test creating a detailed health response."""
         services = {
-            "database": ServiceHealth(
-                status="healthy", message="Connected", response_time_ms=10
-            ),
-            "workers": ServiceHealth(
-                status="healthy", message="5/5 active", response_time_ms=5
-            ),
+            "database": ServiceHealth(status="healthy", message="Connected", response_time_ms=10),
+            "workers": ServiceHealth(status="healthy", message="5/5 active", response_time_ms=5),
         }
 
-        response = DetailedHealthResponse(
-            status="healthy", uptime_seconds=3600, services=services
-        )
+        response = DetailedHealthResponse(status="healthy", uptime_seconds=3600, services=services)
 
         assert response.status == "healthy"
         assert response.uptime_seconds == 3600
@@ -206,33 +200,23 @@ class TestDetailedHealthResponse:
         DetailedHealthResponse(
             status="degraded",
             uptime_seconds=1000,
-            services={
-                "test": ServiceHealth(status="degraded", message="Slow response")
-            },
+            services={"test": ServiceHealth(status="degraded", message="Slow response")},
         )
 
         # Invalid status
         with pytest.raises(ValidationError):
-            DetailedHealthResponse(
-                status="invalid", uptime_seconds=100, services={}
-            )
+            DetailedHealthResponse(status="invalid", uptime_seconds=100, services={})
 
         # Invalid uptime
         with pytest.raises(ValidationError):
-            DetailedHealthResponse(
-                status="healthy", uptime_seconds=-1, services={}
-            )
+            DetailedHealthResponse(status="healthy", uptime_seconds=-1, services={})
 
     def test_detailed_health_response_json_serialization(self):
         """Test JSON serialization with nested services."""
         services = {
-            "database": ServiceHealth(
-                status="healthy", message="Connected", response_time_ms=10
-            )
+            "database": ServiceHealth(status="healthy", message="Connected", response_time_ms=10)
         }
-        response = DetailedHealthResponse(
-            status="healthy", uptime_seconds=3600, services=services
-        )
+        response = DetailedHealthResponse(status="healthy", uptime_seconds=3600, services=services)
 
         json_data = response.model_dump()
 

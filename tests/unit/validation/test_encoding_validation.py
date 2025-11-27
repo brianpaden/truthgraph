@@ -1,7 +1,5 @@
 """Unit tests for encoding validation."""
 
-import pytest
-
 from truthgraph.validation import ValidationStatus
 from truthgraph.validation.validators import validate_encoding
 

@@ -30,10 +30,7 @@ class TestMultilingualRobustness:
         """
         assert multilingual_examples is not None
         assert "metadata" in multilingual_examples
-        assert (
-            multilingual_examples["metadata"]["dimension"]
-            == "multilingual_robustness"
-        )
+        assert multilingual_examples["metadata"]["dimension"] == "multilingual_robustness"
         assert "test_cases" in multilingual_examples
         assert len(multilingual_examples["test_cases"]) > 0
 
@@ -171,17 +168,17 @@ class TestMultilingualRobustness:
         assert len(test_cases) >= 10
 
         # Count total variations
-        total_variations = sum(
-            len(tc.get("language_variations", []))
-            for tc in test_cases
-        )
+        total_variations = sum(len(tc.get("language_variations", [])) for tc in test_cases)
         assert total_variations >= 20
 
-    @pytest.mark.parametrize("language", [
-        "Spanish",
-        "French",
-        "German",
-    ])
+    @pytest.mark.parametrize(
+        "language",
+        [
+            "Spanish",
+            "French",
+            "German",
+        ],
+    )
     def test_multilingual_language_coverage(
         self,
         multilingual_examples: Dict[str, Any],

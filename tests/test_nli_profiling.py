@@ -25,16 +25,19 @@ if str(profiling_dir) not in sys.path:
 try:
     from nli_batch_optimization import BatchOptimizer  # type: ignore[import-not-found]
     from profile_nli import NLIProfiler  # type: ignore[import-not-found]
+
     PROFILING_MODULES_AVAILABLE = True
 except ImportError:
     # If running in Docker, try absolute import
     import os
+
     profiling_path = "/app/scripts/profiling"
     if os.path.exists(profiling_path) and profiling_path not in sys.path:
         sys.path.insert(0, profiling_path)
     try:
         from nli_batch_optimization import BatchOptimizer  # type: ignore[import-not-found]
         from profile_nli import NLIProfiler  # type: ignore[import-not-found]
+
         PROFILING_MODULES_AVAILABLE = True
     except ImportError:
         # Skip all tests if profiling modules not available (e.g., in Docker without scripts mount)
@@ -43,7 +46,8 @@ except ImportError:
 from truthgraph.services.ml.nli_service import NLILabel
 
 pytestmark = pytest.mark.skipif(
-    not PROFILING_MODULES_AVAILABLE, reason="profiling modules not available (scripts directory not mounted)"
+    not PROFILING_MODULES_AVAILABLE,
+    reason="profiling modules not available (scripts directory not mounted)",
 )
 
 

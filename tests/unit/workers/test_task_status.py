@@ -2,8 +2,6 @@
 
 from datetime import datetime
 
-import pytest
-
 from truthgraph.workers.task_status import TaskMetadata, TaskState
 
 

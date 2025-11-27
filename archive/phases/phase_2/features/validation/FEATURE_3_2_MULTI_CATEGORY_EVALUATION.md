@@ -30,7 +30,7 @@ Feature 3.2 implements comprehensive multi-category accuracy evaluation for the 
 
 ### Architecture
 
-```
+```text
 tests/accuracy/
 ├── categories/                    # Category test data
 │   ├── politics.json              # 3 political claims
@@ -237,7 +237,7 @@ python -m pytest tests/accuracy/test_category_accuracy.py -k "report or breakdow
 
 **Status**: ALL PASS (11/11 tests)
 
-```
+```text
 tests/accuracy/test_category_accuracy.py::test_category_evaluation_politics PASSED
 tests/accuracy/test_category_accuracy.py::test_category_evaluation_science PASSED
 tests/accuracy/test_category_accuracy.py::test_category_evaluation_health PASSED

@@ -19,12 +19,12 @@ License: MIT
 """
 
 import time
-from typing import List, Dict, Any, Optional
-from dataclasses import dataclass, field
-from datetime import datetime
 from collections import deque
-import httpx
+from dataclasses import dataclass
+from datetime import datetime
+from typing import Any, Dict, List, Optional
 
+import httpx
 
 BASE_URL = "http://localhost:8000"
 
@@ -32,6 +32,7 @@ BASE_URL = "http://localhost:8000"
 @dataclass
 class HealthMetrics:
     """Health metrics container."""
+
     timestamp: datetime
     status: str
     services: Dict[str, Any]
@@ -41,6 +42,7 @@ class HealthMetrics:
 @dataclass
 class PerformanceMetrics:
     """Performance metrics container."""
+
     operation: str
     duration_ms: float
     success: bool
@@ -92,9 +94,9 @@ class HealthMonitor:
                 data = response.json()
                 metrics = HealthMetrics(
                     timestamp=datetime.now(),
-                    status=data.get('status', 'unknown'),
-                    services=data.get('services', {}),
-                    response_time_ms=response_time
+                    status=data.get("status", "unknown"),
+                    services=data.get("services", {}),
+                    response_time_ms=response_time,
                 )
 
                 self.health_history.append(metrics)
@@ -107,11 +109,7 @@ class HealthMonitor:
             return None
 
     def record_operation(
-        self,
-        operation: str,
-        duration_ms: float,
-        success: bool,
-        error: Optional[str] = None
+        self, operation: str, duration_ms: float, success: bool, error: Optional[str] = None
     ):
         """
         Record operation performance metrics.
@@ -127,7 +125,7 @@ class HealthMonitor:
             duration_ms=duration_ms,
             success=success,
             timestamp=datetime.now(),
-            error=error
+            error=error,
         )
 
         self.performance_metrics.append(metric)
@@ -165,10 +163,10 @@ class HealthMonitor:
             "health": {
                 "status": health_status,
                 "response_time_ms": health.response_time_ms if health else None,
-                "services": health.services if health else {}
+                "services": health.services if health else {},
             },
-            "rate_limits": rate_stats.get('rate_limit_statistics', {}) if rate_stats else {},
-            "performance": perf_summary
+            "rate_limits": rate_stats.get("rate_limit_statistics", {}) if rate_stats else {},
+            "performance": perf_summary,
         }
 
         return status
@@ -191,9 +189,11 @@ class HealthMonitor:
 
                 if health:
                     status_symbol = "✓" if health.status == "healthy" else "✗"
-                    print(f"{status_symbol} [{health.timestamp.strftime('%H:%M:%S')}] "
-                          f"Status: {health.status}, "
-                          f"Response: {health.response_time_ms:.2f}ms")
+                    print(
+                        f"{status_symbol} [{health.timestamp.strftime('%H:%M:%S')}] "
+                        f"Status: {health.status}, "
+                        f"Response: {health.response_time_ms:.2f}ms"
+                    )
 
                     # Check for degradation
                     if health.status != "healthy":
@@ -233,7 +233,7 @@ class HealthMonitor:
             avg_response = sum(h.response_time_ms for h in recent_health) / total_checks
 
             report.append(f"Total Checks: {total_checks}")
-            report.append(f"Healthy: {healthy_checks} ({healthy_checks/total_checks*100:.1f}%)")
+            report.append(f"Healthy: {healthy_checks} ({healthy_checks / total_checks * 100:.1f}%)")
             report.append(f"Average Response Time: {avg_response:.2f}ms")
 
             # Latest status
@@ -244,8 +244,8 @@ class HealthMonitor:
             # Service health
             report.append("\nService Health:")
             for service, status in latest.services.items():
-                svc_status = status.get('status', 'unknown')
-                svc_latency = status.get('latency_ms', 'N/A')
+                svc_status = status.get("status", "unknown")
+                svc_latency = status.get("latency_ms", "N/A")
                 report.append(f"  - {service}: {svc_status} (latency: {svc_latency}ms)")
         else:
             report.append("No health data collected")
@@ -260,7 +260,7 @@ class HealthMonitor:
             report.append(f"Average Duration: {perf_summary['avg_duration_ms']:.2f}ms")
 
             report.append("\nBy Operation:")
-            for op, metrics in perf_summary.get('by_operation', {}).items():
+            for op, metrics in perf_summary.get("by_operation", {}).items():
                 report.append(f"  {op}:")
                 report.append(f"    Count: {metrics['count']}")
                 report.append(f"    Success: {metrics['success_rate']:.1f}%")
@@ -284,25 +284,29 @@ class HealthMonitor:
         """
         if format == "json":
             import json
-            return json.dumps({
-                "health_history": [
-                    {
-                        "timestamp": h.timestamp.isoformat(),
-                        "status": h.status,
-                        "response_time_ms": h.response_time_ms
-                    }
-                    for h in self.health_history
-                ],
-                "performance_metrics": [
-                    {
-                        "operation": m.operation,
-                        "duration_ms": m.duration_ms,
-                        "success": m.success,
-                        "timestamp": m.timestamp.isoformat()
-                    }
-                    for m in self.performance_metrics
-                ]
-            }, indent=2)
+
+            return json.dumps(
+                {
+                    "health_history": [
+                        {
+                            "timestamp": h.timestamp.isoformat(),
+                            "status": h.status,
+                            "response_time_ms": h.response_time_ms,
+                        }
+                        for h in self.health_history
+                    ],
+                    "performance_metrics": [
+                        {
+                            "operation": m.operation,
+                            "duration_ms": m.duration_ms,
+                            "success": m.success,
+                            "timestamp": m.timestamp.isoformat(),
+                        }
+                        for m in self.performance_metrics
+                    ],
+                },
+                indent=2,
+            )
 
         elif format == "csv":
             # Simple CSV export
@@ -338,24 +342,24 @@ class HealthMonitor:
             operation_summaries[op] = {
                 "count": len(metrics),
                 "success_rate": (op_successful / len(metrics)) * 100,
-                "avg_duration_ms": op_avg_duration
+                "avg_duration_ms": op_avg_duration,
             }
 
         return {
             "total_operations": total,
             "success_rate": (successful / total) * 100,
             "avg_duration_ms": avg_duration,
-            "by_operation": operation_summaries
+            "by_operation": operation_summaries,
         }
 
     def _alert_degradation(self, health: HealthMetrics):
         """Alert on system degradation."""
-        print(f"\n⚠️  ALERT: System degraded!")
+        print("\n⚠️  ALERT: System degraded!")
         print(f"   Status: {health.status}")
         print(f"   Time: {health.timestamp}")
 
         for service, status in health.services.items():
-            if status.get('status') != 'healthy':
+            if status.get("status") != "healthy":
                 print(f"   - {service}: {status.get('status')}")
 
 
@@ -390,12 +394,8 @@ def main():
         time.sleep(0.1)
         duration = (time.time() - start) * 1000
 
-        monitor.record_operation(
-            operation="verify_claim",
-            duration_ms=duration,
-            success=True
-        )
-        print(f"  Recorded operation {i+1}: {duration:.2f}ms")
+        monitor.record_operation(operation="verify_claim", duration_ms=duration, success=True)
+        print(f"  Recorded operation {i + 1}: {duration:.2f}ms")
 
     # Example 4: Generate report
     print("\n--- Example 4: Monitoring Report ---")

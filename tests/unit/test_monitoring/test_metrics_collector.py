@@ -1,7 +1,6 @@
 """Unit tests for MetricsCollector."""
 
 import asyncio
-import time
 
 import pytest
 
@@ -225,9 +224,7 @@ class TestMetricsCollectorBackground:
         await collector.stop()
 
         # Check that monitoring metrics were collected
-        last_collection = await collector.store.get_latest(
-            "monitoring.last_collection_timestamp"
-        )
+        last_collection = await collector.store.get_latest("monitoring.last_collection_timestamp")
         assert last_collection is not None
         assert last_collection.value > 0
 
@@ -311,6 +308,7 @@ class TestGetMetricsCollector:
         """Test that get_metrics_collector returns singleton."""
         # Reset global instance first
         import truthgraph.monitoring.metrics_collector as mc_module
+
         mc_module._metrics_collector_instance = None
 
         collector1 = get_metrics_collector()
@@ -322,6 +320,7 @@ class TestGetMetricsCollector:
     def test_get_metrics_collector_creates_instance(self):
         """Test that get_metrics_collector creates instance if needed."""
         import truthgraph.monitoring.metrics_collector as mc_module
+
         mc_module._metrics_collector_instance = None
 
         collector = get_metrics_collector()

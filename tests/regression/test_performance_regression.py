@@ -13,7 +13,6 @@ Usage:
 
 import json
 import subprocess
-from datetime import datetime
 from pathlib import Path
 from typing import Any, Dict, Optional
 
@@ -21,7 +20,6 @@ import pytest
 
 from tests.regression.baseline_manager import (
     BaselineManager,
-    PerformanceMetrics,
 )
 
 
@@ -324,9 +322,7 @@ def test_comprehensive_performance_regression(
     }
 
     # Detect regressions
-    regressions = baseline_manager.detect_regressions(
-        baseline, current_performance, dummy_accuracy
-    )
+    regressions = baseline_manager.detect_regressions(baseline, current_performance, dummy_accuracy)
 
     # Filter to only performance regressions
     perf_regressions = [r for r in regressions if r.category == "performance"]

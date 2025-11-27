@@ -7,7 +7,6 @@ Usage:
 
 import argparse
 import asyncio
-import json
 import sys
 import time
 from typing import Any
@@ -20,11 +19,12 @@ except ImportError:
 
 try:
     from rich.console import Console
-    from rich.table import Table
-    from rich.live import Live
     from rich.layout import Layout
+    from rich.live import Live
     from rich.panel import Panel
+    from rich.table import Table
     from rich.text import Text
+
     RICH_AVAILABLE = True
 except ImportError:
     RICH_AVAILABLE = False
@@ -297,7 +297,9 @@ async def display_worker_status(
         return 0
 
     except httpx.ConnectError:
-        error_msg = f"ERROR: Could not connect to API at {url}\nMake sure the API is running (task dev)"
+        error_msg = (
+            f"ERROR: Could not connect to API at {url}\nMake sure the API is running (task dev)"
+        )
         if console:
             console.print(f"[red]{error_msg}[/red]")
         else:

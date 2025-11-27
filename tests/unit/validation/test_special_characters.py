@@ -1,7 +1,5 @@
 """Unit tests for special character validation."""
 
-import pytest
-
 from truthgraph.validation import ValidationStatus
 from truthgraph.validation.validators import validate_special_characters
 

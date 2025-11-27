@@ -266,7 +266,6 @@ class DockerStatsCollector:
         Returns:
             Dictionary of parsed metrics.
         """
-        import time
 
         # CPU calculation
         cpu_percent = self._calculate_cpu_percent(raw_stats)
@@ -323,13 +322,12 @@ class DockerStatsCollector:
             cpu_stats = stats.get("cpu_stats", {})
             precpu_stats = stats.get("precpu_stats", {})
 
-            cpu_delta = (
-                cpu_stats.get("cpu_usage", {}).get("total_usage", 0)
-                - precpu_stats.get("cpu_usage", {}).get("total_usage", 0)
-            )
+            cpu_delta = cpu_stats.get("cpu_usage", {}).get("total_usage", 0) - precpu_stats.get(
+                "cpu_usage", {}
+            ).get("total_usage", 0)
 
-            system_delta = (
-                cpu_stats.get("system_cpu_usage", 0) - precpu_stats.get("system_cpu_usage", 0)
+            system_delta = cpu_stats.get("system_cpu_usage", 0) - precpu_stats.get(
+                "system_cpu_usage", 0
             )
 
             if system_delta > 0 and cpu_delta > 0:
