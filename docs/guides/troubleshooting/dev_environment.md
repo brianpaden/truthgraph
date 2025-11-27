@@ -30,7 +30,7 @@ Error: Python 3.12 or higher is required
 python --version
 ```
 
-2. Install Python 3.12 if needed:
+1. Install Python 3.12 if needed:
 
 **Windows:**
 ```powershell
@@ -44,7 +44,7 @@ pyenv install 3.12
 pyenv global 3.12
 ```
 
-3. Verify installation:
+1. Verify installation:
 
 ```bash
 python --version
@@ -76,7 +76,7 @@ powershell -c "irm https://astral.sh/uv/install.ps1 | iex"
 curl -LsSf https://astral.sh/uv/install.sh | sh
 ```
 
-2. Verify installation:
+1. Verify installation:
 
 ```bash
 uv --version
@@ -87,7 +87,7 @@ uv --version
 uv 0.x.x
 ```
 
-3. If PATH issues persist, add to your shell profile:
+1. If PATH issues persist, add to your shell profile:
 
 **Windows (PowerShell):**
 ```powershell
@@ -119,7 +119,7 @@ error: Failed to resolve dependencies
 uv cache clean
 ```
 
-2. Remove existing virtual environment:
+1. Remove existing virtual environment:
 
 **Windows:**
 ```powershell
@@ -131,7 +131,7 @@ Remove-Item -Recurse -Force .venv
 rm -rf .venv
 ```
 
-3. Re-run installation:
+1. Re-run installation:
 
 ```bash
 task install
@@ -170,7 +170,7 @@ ModuleNotFoundError: No module named 'sentence_transformers'
 uv sync --extra ml
 ```
 
-2. Verify ML dependencies:
+1. Verify ML dependencies:
 
 ```bash
 uv run python -c "import torch; print('PyTorch:', torch.__version__)"
@@ -203,7 +203,7 @@ ModuleNotFoundError: No module named 'pytest'
 uv sync --extra dev
 ```
 
-2. Verify dev tools:
+1. Verify dev tools:
 
 ```bash
 uv run pytest --version
@@ -270,7 +270,7 @@ sh -c "$(curl --location https://taskfile.dev/install.sh)" -- -d -b ~/.local/bin
 brew install go-task
 ```
 
-2. Verify installation:
+1. Verify installation:
 
 ```bash
 task --version
@@ -299,13 +299,13 @@ task: Failed to run task "test": exit status 1
 task --verbose <task-name>
 ```
 
-2. Check task definition in `Taskfile.yml`:
+1. Check task definition in `Taskfile.yml`:
 
 ```bash
 task --list
 ```
 
-3. Run the underlying command directly to see full error:
+1. Run the underlying command directly to see full error:
 
 **Example for `task test`:**
 ```bash
@@ -336,7 +336,7 @@ task: Failed to run task "dev": Cannot connect to Docker daemon
 docker ps
 ```
 
-2. If Docker is not running:
+1. If Docker is not running:
 
 **Windows:**
 ```powershell
@@ -354,7 +354,7 @@ sudo systemctl start docker
 open -a Docker
 ```
 
-3. Wait for Docker to be ready:
+1. Wait for Docker to be ready:
 
 ```bash
 # This should return without error
@@ -382,7 +382,7 @@ vars:
   UV: uv
 ```
 
-2. Override for your system:
+1. Override for your system:
 
 **Windows (if python3 required):**
 ```bash
@@ -419,7 +419,7 @@ task logs:api
 task logs
 ```
 
-2. Common startup issues:
+1. Common startup issues:
 
 **Database not ready:**
 ```bash
@@ -445,7 +445,7 @@ lsof -i :5432
 
 **Solution for port conflicts:** Kill the process or change ports in `.env`
 
-3. Rebuild containers if needed:
+1. Rebuild containers if needed:
 
 ```bash
 task down
@@ -477,13 +477,13 @@ volumes:
   - ./truthgraph:/app/truthgraph:ro
 ```
 
-2. Restart containers to pick up volume changes:
+1. Restart containers to pick up volume changes:
 
 ```bash
 task restart
 ```
 
-3. For permission issues on Linux:
+1. For permission issues on Linux:
 
 ```bash
 # Check ownership
@@ -513,7 +513,7 @@ sqlalchemy.exc.OperationalError: could not connect to server
 docker network ls | grep truthgraph
 ```
 
-2. Check service connectivity:
+1. Check service connectivity:
 
 ```bash
 # From API container
@@ -522,7 +522,7 @@ docker-compose exec api ping postgres
 # Should resolve to database container
 ```
 
-3. Verify DATABASE_URL in API container:
+1. Verify DATABASE_URL in API container:
 
 ```bash
 docker-compose exec api env | grep DATABASE_URL
@@ -533,7 +533,7 @@ docker-compose exec api env | grep DATABASE_URL
 DATABASE_URL=postgresql+psycopg://truthgraph:changeme@postgres:5432/truthgraph
 ```
 
-4. Restart network if needed:
+1. Restart network if needed:
 
 ```bash
 task down
@@ -569,7 +569,7 @@ lsof -i :8000
 kill -9 <PID>
 ```
 
-2. Or change port in `.env`:
+1. Or change port in `.env`:
 
 ```bash
 # Edit .env file
@@ -599,14 +599,14 @@ ERROR [builder 4/5] RUN apt-get update && apt-get install...
 task setup:clean
 ```
 
-2. If network issues during build:
+1. If network issues during build:
 
 ```bash
 # Retry build without cache
 docker-compose build --no-cache --build-arg INCLUDE_DEV=1
 ```
 
-3. For disk space issues:
+1. For disk space issues:
 
 ```bash
 # Clean up Docker system
@@ -635,14 +635,14 @@ docker system df
 docker stats
 ```
 
-2. Increase Docker resources:
+1. Increase Docker resources:
 
 **Docker Desktop:**
 - Settings → Resources
 - Increase Memory to at least 8GB
 - Increase CPU to at least 4 cores
 
-3. Adjust memory limits in `docker-compose.yml`:
+1. Adjust memory limits in `docker-compose.yml`:
 
 ```yaml
 deploy:
@@ -671,13 +671,13 @@ alembic.util.exc.CommandError: Can't locate revision identified by...
 task db:migrate:status
 ```
 
-2. View migration history:
+1. View migration history:
 
 ```bash
 task db:migrate:history
 ```
 
-3. If migrations are out of sync, reset database:
+1. If migrations are out of sync, reset database:
 
 ```bash
 # DESTRUCTIVE: Removes all data
@@ -692,7 +692,7 @@ task db:migrate
 ✓ Database migrations applied
 ```
 
-4. Verify migrations were applied:
+1. Verify migrations were applied:
 
 ```bash
 task shell:db
@@ -727,7 +727,7 @@ SELECT * FROM pg_extension WHERE extname = 'vector';
 CREATE EXTENSION IF NOT EXISTS vector;
 ```
 
-2. If extension cannot be installed, ensure using correct image:
+1. If extension cannot be installed, ensure using correct image:
 
 ```yaml
 # In docker-compose.yml
@@ -735,7 +735,7 @@ postgres:
   image: pgvector/pgvector:pg16  # Must use pgvector image
 ```
 
-3. Rebuild database container:
+1. Rebuild database container:
 
 ```bash
 task down
@@ -763,13 +763,13 @@ docker-compose ps postgres
 
 **Expected State:** `Up (healthy)`
 
-2. Check database logs:
+1. Check database logs:
 
 ```bash
 task logs:db
 ```
 
-3. Test connection manually:
+1. Test connection manually:
 
 ```bash
 # From host
@@ -780,7 +780,7 @@ psql -h localhost -p 5432 -U truthgraph -d truthgraph
 task shell:db
 ```
 
-4. Verify DATABASE_URL format:
+1. Verify DATABASE_URL format:
 
 ```bash
 # Should use psycopg driver (not asyncpg) for non-async connections
@@ -805,13 +805,13 @@ sqlalchemy.exc.ProgrammingError: relation "embeddings" does not exist
 task db:migrate:status
 ```
 
-2. Run pending migrations:
+1. Run pending migrations:
 
 ```bash
 task db:migrate
 ```
 
-3. If schema is corrupted, recreate from scratch:
+1. If schema is corrupted, recreate from scratch:
 
 ```bash
 # DESTRUCTIVE: Removes all data
@@ -821,7 +821,7 @@ task dev
 task db:migrate
 ```
 
-4. Verify schema matches migrations:
+1. Verify schema matches migrations:
 
 ```bash
 task shell:db
@@ -870,7 +870,7 @@ task shell:db
 -- idx_embeddings_entity
 ```
 
-2. Verify vector index exists:
+1. Verify vector index exists:
 
 ```sql
 SELECT indexname, indexdef
@@ -878,14 +878,14 @@ FROM pg_indexes
 WHERE tablename = 'embeddings';
 ```
 
-3. If indexes are missing, re-run migrations:
+1. If indexes are missing, re-run migrations:
 
 ```bash
 task db:migrate:down
 task db:migrate
 ```
 
-4. For large datasets, adjust IVFFlat lists parameter:
+1. For large datasets, adjust IVFFlat lists parameter:
 
 ```sql
 -- Recommended: lists = sqrt(total_rows)
@@ -921,7 +921,7 @@ docker volume ls | grep models
 ls .volumes/models/
 ```
 
-2. Manually warmup models:
+1. Manually warmup models:
 
 ```bash
 task ml:warmup
@@ -932,14 +932,14 @@ task ml:warmup
 ✓ ML models warmed up and cached
 ```
 
-3. If download fails due to network:
+1. If download fails due to network:
 
 ```bash
 # Increase timeouts by setting environment variable
 HF_HUB_DOWNLOAD_TIMEOUT=300 task ml:warmup
 ```
 
-4. Verify models are cached:
+1. Verify models are cached:
 
 ```bash
 ls .volumes/models/hub/
@@ -961,7 +961,7 @@ volumes:
   - ./.volumes/models:/root/.cache/huggingface
 ```
 
-2. Check volume permissions:
+1. Check volume permissions:
 
 ```bash
 ls -la .volumes/models/
@@ -970,7 +970,7 @@ ls -la .volumes/models/
 sudo chown -R $USER:$USER .volumes/
 ```
 
-3. Verify cache directory inside container:
+1. Verify cache directory inside container:
 
 ```bash
 task shell
@@ -996,7 +996,7 @@ Device: CPU
 nvidia-smi
 ```
 
-2. Install NVIDIA Container Toolkit:
+1. Install NVIDIA Container Toolkit:
 
 **Ubuntu:**
 ```bash
@@ -1010,13 +1010,13 @@ sudo apt-get install -y nvidia-container-toolkit
 sudo systemctl restart docker
 ```
 
-3. Start with GPU compose file:
+1. Start with GPU compose file:
 
 ```bash
 task dev:gpu
 ```
 
-4. Verify GPU in container:
+1. Verify GPU in container:
 
 ```bash
 task gpu:check
@@ -1050,7 +1050,7 @@ ML_BATCH_SIZE=16  # Reduce from 32
 task ml:optimize
 ```
 
-2. For CPU, increase container memory:
+1. For CPU, increase container memory:
 
 ```yaml
 # In docker-compose.yml
@@ -1060,7 +1060,7 @@ deploy:
       memory: 6G  # Increase from 4G
 ```
 
-3. Enable model optimization:
+1. Enable model optimization:
 
 ```python
 # Models use fp16 on GPU, fp32 on CPU
@@ -1087,14 +1087,14 @@ collected 0 items
 task test:collect
 ```
 
-2. Check pytest configuration:
+1. Check pytest configuration:
 
 ```bash
 # View pyproject.toml pytest settings
 cat pyproject.toml | grep -A 10 pytest
 ```
 
-3. Run specific test file:
+1. Run specific test file:
 
 ```bash
 docker-compose exec api python -m pytest tests/unit/test_health.py -v
@@ -1120,13 +1120,13 @@ docker-compose exec api env | grep PYTHONPATH
 
 **Expected:** `PYTHONPATH=/app`
 
-2. Verify source code is mounted:
+1. Verify source code is mounted:
 
 ```bash
 docker-compose exec api ls /app/truthgraph/
 ```
 
-3. Reinstall package in dev mode:
+1. Reinstall package in dev mode:
 
 ```bash
 docker-compose exec api pip install -e .
@@ -1146,19 +1146,19 @@ docker-compose exec api pip install -e .
 task db:migrate:status
 ```
 
-2. Check TEST_DATABASE_URL:
+1. Check TEST_DATABASE_URL:
 
 ```bash
 docker-compose exec api env | grep TEST_DATABASE_URL
 ```
 
-3. Clean test data:
+1. Clean test data:
 
 ```bash
 task data:clear
 ```
 
-4. Run tests with fresh database:
+1. Run tests with fresh database:
 
 ```bash
 task reset
@@ -1187,7 +1187,7 @@ database "truthgraph" is being accessed by other users
 docker-compose exec api python -m pytest tests -n 2  # Instead of auto
 ```
 
-2. Use test isolation markers:
+1. Use test isolation markers:
 
 ```python
 # In test file

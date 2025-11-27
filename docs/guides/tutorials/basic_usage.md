@@ -373,7 +373,7 @@ def check_rate_limit():
     return True
 ```
 
-2. **Implement exponential backoff**:
+1. **Implement exponential backoff**:
 
 ```python
 import time
@@ -406,7 +406,7 @@ def verify_with_backoff(claim):
     raise Exception("Max retries exceeded")
 ```
 
-3. **Batch requests when possible**:
+1. **Batch requests when possible**:
 
 Instead of verifying claims one-by-one, batch them:
 
