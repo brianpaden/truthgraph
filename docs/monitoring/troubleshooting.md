@@ -592,7 +592,7 @@ python -c "import platform, psutil; print(platform.platform()); print(psutil.vir
 - [Monitoring Guide](./README.md) - Overview and quick start
 - [Metrics Reference](./metrics_reference.md) - All metrics documented
 - [Operational Runbooks](./runbooks.md) - Step-by-step procedures
-- [Health Monitoring Spec](../../planning/phases/phase_2/6_health_monitoring_handoff.md) - Architecture details
+- [Health Monitoring Spec](../../planning/phases/phase_2/handoffs/v0-6-health-monitoring-handoff.md) - Architecture details
 
 ---
 

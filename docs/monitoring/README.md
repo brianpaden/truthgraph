@@ -461,4 +461,4 @@ DOCKER_STATS_ENABLED=true               # Enable container monitoring
 - [Metrics Reference](./metrics_reference.md) - Complete metrics documentation
 - [Troubleshooting Guide](./troubleshooting.md) - Common issues and solutions
 - [Operational Runbooks](./runbooks.md) - Step-by-step procedures
-- [Health Monitoring Specification](../../planning/phases/phase_2/6_health_monitoring_handoff.md)
+- [Health Monitoring Specification](../../planning/phases/phase_2/handoffs/v0-6-health-monitoring-handoff.md)
