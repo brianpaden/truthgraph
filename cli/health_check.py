@@ -10,7 +10,6 @@ import asyncio
 import json
 import sys
 from datetime import datetime
-from typing import Any
 
 try:
     import httpx
@@ -22,6 +21,7 @@ try:
     from rich.console import Console
     from rich.table import Table
     from rich.text import Text
+
     RICH_AVAILABLE = True
 except ImportError:
     RICH_AVAILABLE = False

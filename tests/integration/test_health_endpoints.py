@@ -2,14 +2,12 @@
 
 import asyncio
 import time
-from unittest.mock import AsyncMock, Mock, patch
 
 import pytest
 from fastapi.testclient import TestClient
 
 from truthgraph.main import app
 from truthgraph.monitoring.metrics_collector import get_metrics_collector
-from truthgraph.monitoring.health import get_health_checker
 
 
 @pytest.fixture
@@ -175,8 +173,14 @@ class TestMetricsEndpoints:
 
             categories = data["categories"]
             expected_categories = [
-                "system", "container", "workers", "database",
-                "api", "ml", "monitoring", "asyncio"
+                "system",
+                "container",
+                "workers",
+                "database",
+                "api",
+                "ml",
+                "monitoring",
+                "asyncio",
             ]
 
             for category in expected_categories:

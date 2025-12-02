@@ -122,35 +122,28 @@ class TestEdgeCaseCorpus:
             "The Earth orbits the Sun",
             "Water is composed of hydrogen and oxygen",
             "Climate change is caused by greenhouse gases",
-
             # Minimal context (WARNING)
             "Earth orbits",
             "Water boils",
-
             # Long claims (WARNING)
             "This is a very long claim " + "with many words " * 50,
-
             # Multilingual (WARNING)
             "Η Γη είναι στρογγυλή",
             "الأرض كروية",
             "地球是圆的",
-
             # With emoji (VALID)
             "The Earth 🌍 is round",
             "Climate change 🌡️ is real",
-
             # With numbers and symbols
             "Water boils at 100°C",
             "Einstein's E = mc² equation",
             "Pi π ≈ 3.14159",
-
             # Invalid claims
             "",
             "   ",
             "Earth",  # Single word
             "!!!",  # No alphanumeric
             "Text with \ufffd replacement character",
-
             # Edge cases
             "A B",  # Exactly 2 words (minimal)
             "A B C",  # Exactly 3 words (no warning)

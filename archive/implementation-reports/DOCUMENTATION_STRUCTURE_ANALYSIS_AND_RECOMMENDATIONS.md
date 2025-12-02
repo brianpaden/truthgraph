@@ -504,19 +504,19 @@ planning/phases/phase_2/
 
 ### Important Gaps (Medium Priority)
 
-4. **Agent Capability Documentation**
+1. **Agent Capability Documentation**
    - Current: Agent definitions exist, but no capability matrix
    - Target: Centralized agent management docs
    - Impact: Agent selection efficiency
    - Effort: 3 hours
 
-5. **Handoff Template Standardization**
+2. **Handoff Template Standardization**
    - Current: Similar structure, but not identical
    - Target: Single authoritative template
    - Impact: Consistency, onboarding speed
    - Effort: 2 hours
 
-6. **Completion Document Organization**
+3. **Completion Document Organization**
    - Current: 50+ completion files in flat structure
    - Target: Organized by feature/category
    - Impact: Discoverability, historical research
@@ -524,19 +524,19 @@ planning/phases/phase_2/
 
 ### Nice-to-Have Gaps (Low Priority)
 
-7. **Diátaxis Framework Alignment**
+1. **Diátaxis Framework Alignment**
    - Current: Mix of document types
    - Target: Clear quadrant organization
    - Impact: User experience for external users
    - Effort: 8 hours (reorganization + content creation)
 
-8. **Version-Specific Documentation**
+2. **Version-Specific Documentation**
    - Current: Some version awareness, inconsistent
    - Target: Clear v0, v1, v2 separation
    - Impact: Future version transitions
    - Effort: 4 hours
 
-9. **Agent Performance Tracking**
+3. **Agent Performance Tracking**
    - Current: None
    - Target: Metrics on agent effectiveness
    - Impact: Agent optimization

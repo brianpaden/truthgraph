@@ -119,9 +119,7 @@ class TaskStorage:
         async with self._lock:
             now = datetime.now(UTC)
             expired_keys = [
-                claim_id
-                for claim_id, (_, expiry_time) in self.results.items()
-                if now > expiry_time
+                claim_id for claim_id, (_, expiry_time) in self.results.items() if now > expiry_time
             ]
 
             for claim_id in expired_keys:

@@ -262,6 +262,7 @@ class RateLimitMonitoringMiddleware(BaseHTTPMiddleware):
 
         # Get identifier (IP or user ID)
         from .rate_limit import get_identifier
+
         identifier = get_identifier(request)
         endpoint = request.url.path
 

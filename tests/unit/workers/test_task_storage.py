@@ -1,7 +1,7 @@
 """Unit tests for task result storage with TTL."""
 
 import asyncio
-from datetime import datetime, timedelta
+from datetime import timedelta
 
 import pytest
 

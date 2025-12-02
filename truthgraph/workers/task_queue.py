@@ -314,18 +314,14 @@ class TaskQueue:
         return {
             "queue_size": self.queue.qsize(),
             "total_tasks": len(self.tasks),
-            "pending_tasks": sum(
-                1 for t in self.tasks.values() if t.state == TaskState.PENDING
-            ),
+            "pending_tasks": sum(1 for t in self.tasks.values() if t.state == TaskState.PENDING),
             "processing_tasks": sum(
                 1 for t in self.tasks.values() if t.state == TaskState.PROCESSING
             ),
             "completed_tasks": sum(
                 1 for t in self.tasks.values() if t.state == TaskState.COMPLETED
             ),
-            "failed_tasks": sum(
-                1 for t in self.tasks.values() if t.state == TaskState.FAILED
-            ),
+            "failed_tasks": sum(1 for t in self.tasks.values() if t.state == TaskState.FAILED),
             "workers_count": len(self.workers),
             "is_running": self.is_running,
             "storage_stats": self.storage.get_stats(),

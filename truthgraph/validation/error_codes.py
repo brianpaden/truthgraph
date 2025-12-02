@@ -7,7 +7,6 @@ and suggested remediation actions. Error codes follow a consistent naming scheme
 """
 
 from dataclasses import dataclass
-from typing import Literal
 
 from truthgraph.validation.models import ValidationStatus
 

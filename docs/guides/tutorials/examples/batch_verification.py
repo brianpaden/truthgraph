@@ -15,12 +15,12 @@ License: MIT
 
 import asyncio
 import time
-from typing import List, Dict, Any, Optional
 from dataclasses import dataclass
 from datetime import datetime
+from typing import List, Optional
+
 import httpx
 from tqdm import tqdm
-
 
 # Configuration
 BASE_URL = "http://localhost:8000"
@@ -32,6 +32,7 @@ RATE_WINDOW = 60  # seconds
 @dataclass
 class VerificationResult:
     """Container for verification result with metadata."""
+
     claim: str
     verdict: Optional[str]
     confidence: Optional[float]
@@ -48,14 +49,14 @@ class VerificationResult:
     def to_dict(self) -> dict:
         """Convert to dictionary."""
         return {
-            'claim': self.claim,
-            'verdict': self.verdict,
-            'confidence': self.confidence,
-            'evidence_count': self.evidence_count,
-            'processing_time_ms': self.processing_time_ms,
-            'timestamp': self.timestamp.isoformat(),
-            'error': self.error,
-            'success': self.success
+            "claim": self.claim,
+            "verdict": self.verdict,
+            "confidence": self.confidence,
+            "evidence_count": self.evidence_count,
+            "processing_time_ms": self.processing_time_ms,
+            "timestamp": self.timestamp.isoformat(),
+            "error": self.error,
+            "success": self.success,
         }
 
 
@@ -63,10 +64,7 @@ class BatchVerifier:
     """Batch claim verifier with rate limiting and progress tracking."""
 
     def __init__(
-        self,
-        base_url: str = BASE_URL,
-        rate_limit: int = RATE_LIMIT,
-        rate_window: int = RATE_WINDOW
+        self, base_url: str = BASE_URL, rate_limit: int = RATE_LIMIT, rate_window: int = RATE_WINDOW
     ):
         """
         Initialize batch verifier.
@@ -82,9 +80,7 @@ class BatchVerifier:
         self.results: List[VerificationResult] = []
 
     def verify_sequential(
-        self,
-        claims: List[str],
-        show_progress: bool = True
+        self, claims: List[str], show_progress: bool = True
     ) -> List[VerificationResult]:
         """
         Verify claims sequentially with rate limiting.
@@ -115,10 +111,7 @@ class BatchVerifier:
         return results
 
     async def verify_concurrent(
-        self,
-        claims: List[str],
-        max_concurrent: int = 3,
-        show_progress: bool = True
+        self, claims: List[str], max_concurrent: int = 3, show_progress: bool = True
     ) -> List[VerificationResult]:
         """
         Verify claims concurrently with controlled concurrency.
@@ -151,7 +144,7 @@ class BatchVerifier:
         # Execute with rate limiting
         batch_size = max_concurrent
         for i in range(0, len(tasks), batch_size):
-            batch = tasks[i:i + batch_size]
+            batch = tasks[i : i + batch_size]
             batch_results = await asyncio.gather(*batch)
             results.extend(batch_results)
 
@@ -179,10 +172,7 @@ class BatchVerifier:
 
         try:
             with httpx.Client(timeout=TIMEOUT) as client:
-                response = client.post(
-                    f"{self.base_url}/api/v1/verify",
-                    json={"claim": claim}
-                )
+                response = client.post(f"{self.base_url}/api/v1/verify", json={"claim": claim})
 
                 processing_time = (time.time() - start_time) * 1000
 
@@ -190,11 +180,11 @@ class BatchVerifier:
                     data = response.json()
                     return VerificationResult(
                         claim=claim,
-                        verdict=data['verdict'],
-                        confidence=data['confidence'],
-                        evidence_count=len(data.get('evidence', [])),
+                        verdict=data["verdict"],
+                        confidence=data["confidence"],
+                        evidence_count=len(data.get("evidence", [])),
                         processing_time_ms=processing_time,
-                        timestamp=datetime.now()
+                        timestamp=datetime.now(),
                     )
                 else:
                     return VerificationResult(
@@ -204,7 +194,7 @@ class BatchVerifier:
                         evidence_count=0,
                         processing_time_ms=processing_time,
                         timestamp=datetime.now(),
-                        error=f"HTTP {response.status_code}"
+                        error=f"HTTP {response.status_code}",
                     )
 
         except Exception as e:
@@ -216,7 +206,7 @@ class BatchVerifier:
                 evidence_count=0,
                 processing_time_ms=processing_time,
                 timestamp=datetime.now(),
-                error=str(e)
+                error=str(e),
             )
 
     async def _verify_single_async(self, claim: str) -> VerificationResult:
@@ -234,8 +224,7 @@ class BatchVerifier:
         try:
             async with httpx.AsyncClient(timeout=TIMEOUT) as client:
                 response = await client.post(
-                    f"{self.base_url}/api/v1/verify",
-                    json={"claim": claim}
+                    f"{self.base_url}/api/v1/verify", json={"claim": claim}
                 )
 
                 processing_time = (time.time() - start_time) * 1000
@@ -244,11 +233,11 @@ class BatchVerifier:
                     data = response.json()
                     return VerificationResult(
                         claim=claim,
-                        verdict=data['verdict'],
-                        confidence=data['confidence'],
-                        evidence_count=len(data.get('evidence', [])),
+                        verdict=data["verdict"],
+                        confidence=data["confidence"],
+                        evidence_count=len(data.get("evidence", [])),
                         processing_time_ms=processing_time,
-                        timestamp=datetime.now()
+                        timestamp=datetime.now(),
                     )
                 else:
                     return VerificationResult(
@@ -258,7 +247,7 @@ class BatchVerifier:
                         evidence_count=0,
                         processing_time_ms=processing_time,
                         timestamp=datetime.now(),
-                        error=f"HTTP {response.status_code}"
+                        error=f"HTTP {response.status_code}",
                     )
 
         except Exception as e:
@@ -270,7 +259,7 @@ class BatchVerifier:
                 evidence_count=0,
                 processing_time_ms=processing_time,
                 timestamp=datetime.now(),
-                error=str(e)
+                error=str(e),
             )
 
     def print_summary(self):
@@ -289,19 +278,19 @@ class BatchVerifier:
         failed = total - successful
 
         print(f"\nTotal Claims: {total}")
-        print(f"Successful: {successful} ({successful/total*100:.1f}%)")
-        print(f"Failed: {failed} ({failed/total*100:.1f}%)")
+        print(f"Successful: {successful} ({successful / total * 100:.1f}%)")
+        print(f"Failed: {failed} ({failed / total * 100:.1f}%)")
 
         # Verdict distribution
         if successful > 0:
-            supported = sum(1 for r in self.results if r.verdict == 'SUPPORTED')
-            refuted = sum(1 for r in self.results if r.verdict == 'REFUTED')
-            insufficient = sum(1 for r in self.results if r.verdict == 'INSUFFICIENT')
+            supported = sum(1 for r in self.results if r.verdict == "SUPPORTED")
+            refuted = sum(1 for r in self.results if r.verdict == "REFUTED")
+            insufficient = sum(1 for r in self.results if r.verdict == "INSUFFICIENT")
 
-            print(f"\nVerdict Distribution:")
-            print(f"  SUPPORTED: {supported} ({supported/successful*100:.1f}%)")
-            print(f"  REFUTED: {refuted} ({refuted/successful*100:.1f}%)")
-            print(f"  INSUFFICIENT: {insufficient} ({insufficient/successful*100:.1f}%)")
+            print("\nVerdict Distribution:")
+            print(f"  SUPPORTED: {supported} ({supported / successful * 100:.1f}%)")
+            print(f"  REFUTED: {refuted} ({refuted / successful * 100:.1f}%)")
+            print(f"  INSUFFICIENT: {insufficient} ({insufficient / successful * 100:.1f}%)")
 
         # Performance statistics
         processing_times = [r.processing_time_ms for r in self.results if r.success]
@@ -310,7 +299,7 @@ class BatchVerifier:
             max_time = max(processing_times)
             min_time = min(processing_times)
 
-            print(f"\nPerformance:")
+            print("\nPerformance:")
             print(f"  Average Time: {avg_time:.2f}ms")
             print(f"  Max Time: {max_time:.2f}ms")
             print(f"  Min Time: {min_time:.2f}ms")
@@ -341,7 +330,7 @@ def main():
         "Goldfish have a 3-second memory",
         "Lightning never strikes the same place twice",
         "We use only 10% of our brains",
-        "Bats are blind"
+        "Bats are blind",
     ]
 
     print(f"\nProcessing {len(claims)} claims...\n")

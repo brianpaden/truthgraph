@@ -123,12 +123,15 @@ class TestTypoRobustness:
                 f"Test case {test_case['id']} has invalid category: {category}"
             )
 
-    @pytest.mark.parametrize("typo_type", [
-        "single_typo",
-        "multiple_typos",
-        "repeated_characters",
-        "punctuation",
-    ])
+    @pytest.mark.parametrize(
+        "typo_type",
+        [
+            "single_typo",
+            "multiple_typos",
+            "repeated_characters",
+            "punctuation",
+        ],
+    )
     def test_coverage_of_typo_types(
         self,
         typo_examples: Dict[str, Any],
@@ -165,9 +168,7 @@ class TestTypoRobustness:
         assert len(test_cases) >= 10, "Should have at least 10 test cases for typo dimension"
 
         # Verify sufficient variations per test case
-        total_variations = sum(
-            len(tc.get("variations", [])) for tc in test_cases
-        )
+        total_variations = sum(len(tc.get("variations", [])) for tc in test_cases)
         assert total_variations >= 20, "Should have at least 20 total variations"
 
     def test_robustness_metrics_initialization(self):
@@ -347,9 +348,7 @@ class TestTypoRobustness:
         vulnerabilities = analyzer.identify_vulnerabilities(threshold=0.1)
 
         # Generate recommendations
-        recommendations = analyzer.generate_improvement_recommendations(
-            vulnerabilities
-        )
+        recommendations = analyzer.generate_improvement_recommendations(vulnerabilities)
 
         assert isinstance(recommendations, list)
         for rec in recommendations:

@@ -384,7 +384,9 @@ async def run_nli_batch(
         loop = asyncio.get_event_loop()
         results = await loop.run_in_executor(
             None,
-            lambda: nli_service.verify_batch(pairs=nli_batch_request.pairs, batch_size=nli_batch_request.batch_size),
+            lambda: nli_service.verify_batch(
+                pairs=nli_batch_request.pairs, batch_size=nli_batch_request.batch_size
+            ),
         )
 
         processing_time = (time.time() - start_time) * 1000

@@ -1,7 +1,6 @@
 """Unit tests for Docker statistics collector."""
 
-import asyncio
-from unittest.mock import AsyncMock, MagicMock, Mock, patch
+from unittest.mock import AsyncMock, Mock, patch
 
 import pytest
 
@@ -84,7 +83,9 @@ class TestDockerStatsCollector:
         ) as mock_get_client:
             # Mock the sync collection method
             with patch.object(
-                docker_collector, "_collect_stats_sync", return_value=[
+                docker_collector,
+                "_collect_stats_sync",
+                return_value=[
                     {
                         "service": "api",
                         "status": "running",
@@ -97,7 +98,7 @@ class TestDockerStatsCollector:
                         "restart_count": 0,
                         "uptime_seconds": 3600,
                     }
-                ]
+                ],
             ):
                 await docker_collector.collect_stats()
 
@@ -223,7 +224,9 @@ class TestDockerStatsCollector:
     @pytest.mark.asyncio
     async def test_docker_client_creation_failure(self, docker_collector):
         """Test handling of Docker client creation failure."""
-        with patch.object(docker_collector, "_create_docker_client", side_effect=Exception("Docker not available")):
+        with patch.object(
+            docker_collector, "_create_docker_client", side_effect=Exception("Docker not available")
+        ):
             client = docker_collector._get_docker_client()
 
             assert client is None
@@ -245,7 +248,9 @@ class TestDockerStatsCollector:
 
         with patch.object(docker_collector, "_get_docker_client", return_value=mock_client):
             with patch.object(
-                docker_collector, "_collect_stats_sync", return_value=[
+                docker_collector,
+                "_collect_stats_sync",
+                return_value=[
                     {
                         "service": "api",
                         "status": "running",
@@ -270,7 +275,7 @@ class TestDockerStatsCollector:
                         "restart_count": 0,
                         "uptime_seconds": 7200,
                     },
-                ]
+                ],
             ):
                 await docker_collector.collect_stats()
 

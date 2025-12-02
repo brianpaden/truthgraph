@@ -103,9 +103,7 @@ class TestNoiseRobustness:
         for test_case in test_cases:
             for variation in test_case.get("noisy_variations", []):
                 level = variation.get("corruption_level")
-                assert level in valid_levels, (
-                    f"Invalid corruption level: {level}"
-                )
+                assert level in valid_levels, f"Invalid corruption level: {level}"
 
     def test_noise_varied_claims(
         self,
@@ -154,17 +152,17 @@ class TestNoiseRobustness:
         assert len(test_cases) >= 10
 
         # Count total variations
-        total_variations = sum(
-            len(tc.get("noisy_variations", []))
-            for tc in test_cases
-        )
+        total_variations = sum(len(tc.get("noisy_variations", [])) for tc in test_cases)
         assert total_variations >= 20
 
-    @pytest.mark.parametrize("noise_type", [
-        "character_corruption",
-        "incomplete_text",
-        "hedging_language",
-    ])
+    @pytest.mark.parametrize(
+        "noise_type",
+        [
+            "character_corruption",
+            "incomplete_text",
+            "hedging_language",
+        ],
+    )
     def test_noise_type_coverage(
         self,
         noise_examples: Dict[str, Any],

@@ -367,6 +367,7 @@ class TestGetHealthChecker:
         """Test that get_health_checker returns singleton."""
         # Reset global instance
         import truthgraph.monitoring.health as health_module
+
         health_module._health_checker_instance = None
 
         checker1 = get_health_checker()
@@ -378,6 +379,7 @@ class TestGetHealthChecker:
     def test_get_health_checker_creates_instance(self):
         """Test that get_health_checker creates instance if needed."""
         import truthgraph.monitoring.health as health_module
+
         health_module._health_checker_instance = None
 
         checker = get_health_checker()

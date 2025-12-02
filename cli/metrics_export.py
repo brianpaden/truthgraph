@@ -11,7 +11,6 @@ import asyncio
 import csv
 import json
 import sys
-from datetime import datetime, timedelta
 from io import StringIO
 from typing import Any
 
@@ -23,6 +22,7 @@ except ImportError:
 
 try:
     from rich.console import Console
+
     RICH_AVAILABLE = True
 except ImportError:
     RICH_AVAILABLE = False
@@ -78,9 +78,7 @@ async def fetch_timeseries(
     Returns:
         Time-series data dictionary
     """
-    timeseries_url = (
-        f"{url}/api/v1/metrics/timeseries?metric_name={metric_name}&duration_seconds={duration_seconds}"
-    )
+    timeseries_url = f"{url}/api/v1/metrics/timeseries?metric_name={metric_name}&duration_seconds={duration_seconds}"
 
     async with httpx.AsyncClient(timeout=timeout) as client:
         response = await client.get(timeseries_url)
@@ -209,7 +207,9 @@ async def export_metrics(
             return output, 0
 
     except httpx.ConnectError:
-        error_msg = f"ERROR: Could not connect to API at {url}\nMake sure the API is running (task dev)"
+        error_msg = (
+            f"ERROR: Could not connect to API at {url}\nMake sure the API is running (task dev)"
+        )
         return error_msg, 1
     except httpx.TimeoutException:
         error_msg = f"ERROR: Request to {url} timed out after {timeout} seconds"

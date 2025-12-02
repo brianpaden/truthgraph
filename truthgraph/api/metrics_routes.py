@@ -4,7 +4,6 @@ Provides comprehensive monitoring endpoints for system health, metrics export,
 and operational dashboard data.
 """
 
-import asyncio
 import logging
 import time
 from typing import Any
@@ -335,7 +334,9 @@ async def metrics_list(
                 categories["system"].append(name)
             elif name.startswith("container."):
                 categories["container"].append(name)
-            elif name.startswith("workers.") or name.startswith("queue.") or name.startswith("task."):
+            elif (
+                name.startswith("workers.") or name.startswith("queue.") or name.startswith("task.")
+            ):
                 categories["workers"].append(name)
             elif name.startswith("db."):
                 categories["database"].append(name)
@@ -468,7 +469,8 @@ async def metrics_containers(
                 # Get last hour of data
                 history = await collector.store.get_metrics_range(metric_name, 3600)
                 timeseries_data[metric_name] = [
-                    {"timestamp": v.timestamp, "value": v.value, "labels": v.labels} for v in history
+                    {"timestamp": v.timestamp, "value": v.value, "labels": v.labels}
+                    for v in history
                 ]
 
         return {
@@ -653,9 +655,7 @@ async def metrics_ml(
         embedding_hits = metrics_data.get("ml.embedding.cache.hits", {}).get("value", 0)
         embedding_misses = metrics_data.get("ml.embedding.cache.misses", {}).get("value", 0)
         embedding_total = embedding_hits + embedding_misses
-        embedding_hit_rate = (
-            (embedding_hits / embedding_total * 100) if embedding_total > 0 else 0
-        )
+        embedding_hit_rate = (embedding_hits / embedding_total * 100) if embedding_total > 0 else 0
 
         nli_hits = metrics_data.get("ml.nli.cache.hits", {}).get("value", 0)
         nli_misses = metrics_data.get("ml.nli.cache.misses", {}).get("value", 0)

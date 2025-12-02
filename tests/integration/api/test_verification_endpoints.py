@@ -10,13 +10,12 @@ validation, task queueing, and result retrieval.
 
 import asyncio
 import time
-from unittest.mock import AsyncMock, MagicMock, patch
+from unittest.mock import MagicMock, patch
 
 import pytest
 from fastapi import status
 from fastapi.testclient import TestClient
 
-from truthgraph.api.schemas.verification import VerificationOptions
 from truthgraph.main import app
 
 
@@ -29,7 +28,6 @@ def client():
 @pytest.fixture
 def mock_db_session():
     """Mock database session to avoid database dependency."""
-    from unittest.mock import MagicMock
     from uuid import uuid4
 
     mock_session = MagicMock()
@@ -47,7 +45,7 @@ def mock_db_session():
     # Mock add/commit/refresh
     mock_session.add.return_value = None
     mock_session.commit.return_value = None
-    mock_session.refresh.side_effect = lambda obj: setattr(obj, 'id', uuid4())
+    mock_session.refresh.side_effect = lambda obj: setattr(obj, "id", uuid4())
 
     return mock_session
 
@@ -55,9 +53,9 @@ def mock_db_session():
 @pytest.fixture(autouse=True)
 def clear_verification_storage(mock_db_session):
     """Clear in-memory verification storage before each test and mock database."""
-    from truthgraph.workers.task_queue import get_task_queue
-    from unittest.mock import patch
     import asyncio
+
+    from truthgraph.workers.task_queue import get_task_queue
 
     # Get task queue and clear any existing tasks/results
     task_queue = get_task_queue()
@@ -77,7 +75,7 @@ def clear_verification_storage(mock_db_session):
     loop.run_until_complete(task_queue.storage.clear())
 
     # Patch database session dependency
-    with patch('truthgraph.db.get_db') as mock_get_db:
+    with patch("truthgraph.db.get_db") as mock_get_db:
         mock_get_db.return_value = iter([mock_db_session])
         yield
 
@@ -287,9 +285,9 @@ class TestVerdictEndpoint:
         """Test that verdict endpoint returns result when verification is complete."""
         from datetime import UTC, datetime
 
-        from truthgraph.workers.task_queue import get_task_queue
         from truthgraph.api.schemas.evidence import EvidenceItem
         from truthgraph.api.schemas.verification import VerificationResult
+        from truthgraph.workers.task_queue import get_task_queue
 
         # Get task queue and manually add a completed result
         task_queue = get_task_queue()
@@ -406,8 +404,8 @@ class TestVerificationWorkflow:
         """Test that verifying the same claim twice returns existing result."""
         from datetime import UTC, datetime
 
-        from truthgraph.workers.task_queue import get_task_queue
         from truthgraph.api.schemas.verification import VerificationResult
+        from truthgraph.workers.task_queue import get_task_queue
 
         # Get task queue and add existing result
         task_queue = get_task_queue()

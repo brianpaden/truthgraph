@@ -338,16 +338,16 @@ def search_with_accuracy_mode(session, query, mode="balanced"):
    - ✅ test_results_directory_structure
 
 10. **TestPerformanceRegression** (2 tests)
-    - ✅ test_no_regression_vs_baseline
-    - ✅ test_latency_variance_acceptable
+- ✅ test_no_regression_vs_baseline
+- ✅ test_latency_variance_acceptable
 
-11. **TestEdgeCases** (3 tests)
-    - ✅ test_empty_corpus_handling
-    - ✅ test_single_item_corpus
-    - ✅ test_very_large_corpus
+1. **TestEdgeCases** (3 tests)
+- ✅ test_empty_corpus_handling
+- ✅ test_single_item_corpus
+- ✅ test_very_large_corpus
 
 **Test Results**:
-```
+```text
 ============================= test session starts =============================
 collected 29 items
 
@@ -554,7 +554,7 @@ SET ivfflat.probes = 10;
 #### 2. Scaling Behavior
 
 **Latency Scaling** (sub-linear):
-```
+```text
 1K corpus:   8.2ms   (baseline)
 5K corpus:   24.5ms  (3.0x)
 10K corpus:  45.3ms  (5.5x)
@@ -562,12 +562,12 @@ SET ivfflat.probes = 10;
 ```
 
 **Empirical Formula**:
-```
+```text
 latency(n) ≈ 4.5 × (n/1000)^0.92 milliseconds
 ```
 
 **Memory Scaling** (linear):
-```
+```text
 1K:  192 MB
 5K:  208 MB  (+16 MB)
 10K: 228 MB  (+20 MB)
@@ -663,7 +663,7 @@ latency(n) ≈ 4.5 × (n/1000)^0.92 milliseconds
 
 ### Test Execution
 
-```
+```text
 ============================= test session starts =============================
 Platform: win32
 Python: 3.13.7
@@ -901,7 +901,7 @@ Feature 2.4 (Pipeline E2E Optimization) is **UNBLOCKED** and ready to proceed wi
 ## Appendix: File Locations
 
 ### Benchmarking Infrastructure
-```
+```text
 scripts/benchmarks/
 ├── benchmark_vector_search.py          # Enhanced (489 lines)
 ├── index_optimization.py                # New (400 lines)
@@ -911,7 +911,7 @@ scripts/benchmarks/
 ```
 
 ### Documentation
-```
+```text
 docs/profiling/
 ├── vector_search_analysis.md           # Analysis (1,000+ lines)
 ├── vector_index_recommendations.md     # Recommendations (750+ lines)
@@ -919,19 +919,19 @@ docs/profiling/
 ```
 
 ### Tests
-```
+```text
 tests/
 └── test_vector_search_profiling.py     # Tests (450 lines, 29 tests)
 ```
 
 ### Updated Files
-```
+```text
 scripts/benchmarks/
 └── README.md                            # Updated with Feature 2.3 docs
 ```
 
 ### Reports
-```
+```text
 project_root/
 └── FEATURE_2_3_FINAL_REPORT.md         # This document
 ```

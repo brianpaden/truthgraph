@@ -9,14 +9,12 @@ Tests all API endpoints with focus on:
 """
 
 import json
-from datetime import UTC, datetime
 from typing import Any, Dict, List
 
 import pytest
 from fastapi.testclient import TestClient
 
 from truthgraph.main import app
-from truthgraph.validation import ValidationStatus
 
 
 @pytest.fixture
@@ -59,9 +57,9 @@ class TestHealthEndpoint:
         # Check for standard rate limit headers
         headers = response.headers
         rate_limit_header = (
-            headers.get("X-RateLimit-Limit") or
-            headers.get("RateLimit-Limit") or
-            headers.get("rate-limit-limit")
+            headers.get("X-RateLimit-Limit")
+            or headers.get("RateLimit-Limit")
+            or headers.get("rate-limit-limit")
         )
 
         assert rate_limit_header is not None
@@ -440,10 +438,7 @@ class TestNLIEndpoint:
         if response.status_code == 200:
             data = response.json()
             # Should contain NLI label or result
-            assert any(
-                key in data
-                for key in ["label", "nli_label", "prediction", "result"]
-            )
+            assert any(key in data for key in ["label", "nli_label", "prediction", "result"])
 
 
 class TestNLIBatchEndpoint:

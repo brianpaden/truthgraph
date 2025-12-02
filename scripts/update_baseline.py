@@ -309,15 +309,9 @@ def print_summary(baseline: Dict[str, Any], filepath: Path) -> None:
     print(f"  • Recall: {baseline['accuracy']['overall']['recall']:.2%}")
     print(f"  • F1 score: {baseline['accuracy']['overall']['f1_score']:.2%}")
     print("\nPer-Verdict Accuracy:")
-    print(
-        f"  • SUPPORTED: {baseline['accuracy']['per_verdict']['supported']:.2%}"
-    )
-    print(
-        f"  • REFUTED: {baseline['accuracy']['per_verdict']['refuted']:.2%}"
-    )
-    print(
-        f"  • INSUFFICIENT: {baseline['accuracy']['per_verdict']['insufficient']:.2%}"
-    )
+    print(f"  • SUPPORTED: {baseline['accuracy']['per_verdict']['supported']:.2%}")
+    print(f"  • REFUTED: {baseline['accuracy']['per_verdict']['refuted']:.2%}")
+    print(f"  • INSUFFICIENT: {baseline['accuracy']['per_verdict']['insufficient']:.2%}")
     print("\n" + "=" * 70)
     print("\nNext steps:")
     print("  • Run regression tests: pytest tests/regression/ -v")
@@ -327,9 +321,7 @@ def print_summary(baseline: Dict[str, Any], filepath: Path) -> None:
 
 def main():
     """Main entry point."""
-    parser = argparse.ArgumentParser(
-        description="Update regression baseline with current metrics"
-    )
+    parser = argparse.ArgumentParser(description="Update regression baseline with current metrics")
     parser.add_argument(
         "--version",
         type=str,

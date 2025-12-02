@@ -112,13 +112,13 @@ I've created a **complete analysis and implementation plan** for splitting the P
 - `v0_phase2_completion_handoff_MASTER.md` - Central index for all docs
 - `v0_phase2_quick_start.md` - 5-minute orientation
 
-### Category Handoffs (By Feature Groups)
-1. `1_dataset_and_testing_handoff.md` - Features 1.1-1.7 (test-automator, python-pro)
-2. `2_performance_optimization_handoff.md` - Features 2.1-2.6 (python-pro)
-3. `3_validation_framework_handoff.md` - Features 3.1-3.5 (test-automator)
-4. `4_api_completion_handoff.md` - Features 4.1-4.6 (fastapi-pro, python-pro)
-5. `5_documentation_handoff.md` - Features 5.1-5.4 (dx-optimizer)
-6. `6_health_monitoring_handoff.md` - Features 4.7, 5.5 (fastapi-pro, python-pro) **NEW**
+### Category Handoffs (By Feature Groups - in handoffs/ subdirectory)
+1. `handoffs/v0-1-dataset-testing-handoff.md` - Features 1.1-1.7 (test-automator, python-pro)
+2. `handoffs/v0-2-performance-optimization-handoff.md` - Features 2.1-2.6 (python-pro)
+3. `handoffs/v0-3-validation-framework-handoff.md` - Features 3.1-3.5 (test-automator)
+4. `handoffs/v0-4-api-completion-handoff.md` - Features 4.1-4.6 (fastapi-pro, python-pro)
+5. `handoffs/v0-5-documentation-handoff.md` - Features 5.1-5.4 (dx-optimizer)
+6. `handoffs/v0-6-health-monitoring-handoff.md` - Features 4.7, 5.5 (fastapi-pro, python-pro)
 
 ### Cross-Cutting (Everyone References)
 - `executive_summary.md` - High-level context

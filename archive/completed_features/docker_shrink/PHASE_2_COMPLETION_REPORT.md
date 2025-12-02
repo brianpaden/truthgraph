@@ -65,7 +65,7 @@ Completely isolated build tools (gcc, g++, build-essential, uv) in builder stage
 
 Changed from copying entire /usr/local to selective copying:
 - Before: `COPY --from=deps-stage /root/.local /root/.local` (uv cache)
-- After: Only copy /usr/local/bin/python* and /usr/local/bin/pip*
+- After: Only copy /usr/local/bin/python*and /usr/local/bin/pip*
 - Don't copy /root/.local (not needed at runtime)
 
 ### 4. Binary Symbol Stripping

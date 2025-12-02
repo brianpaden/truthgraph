@@ -4,7 +4,6 @@ Monitors the async worker pool performance including active workers, task queue 
 throughput metrics, and task success/failure rates.
 """
 
-import asyncio
 import logging
 import time
 from typing import Any

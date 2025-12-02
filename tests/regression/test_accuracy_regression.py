@@ -18,7 +18,6 @@ from typing import Any, Dict
 import pytest
 
 from tests.regression.baseline_manager import (
-    AccuracyMetrics,
     BaselineManager,
 )
 
@@ -67,9 +66,7 @@ def calculate_accuracy_metrics_from_results(results: Dict[str, Any]) -> Dict[str
         return correct / total
 
     # Calculate precision, recall, and F1 (simplified for multi-class)
-    total_correct = sum(
-        confusion_matrix[v][v] for v in ["SUPPORTED", "REFUTED", "INSUFFICIENT"]
-    )
+    total_correct = sum(confusion_matrix[v][v] for v in ["SUPPORTED", "REFUTED", "INSUFFICIENT"])
     total_predictions = sum(
         sum(confusion_matrix[v].values()) for v in ["SUPPORTED", "REFUTED", "INSUFFICIENT"]
     )
@@ -94,9 +91,7 @@ def calculate_accuracy_metrics_from_results(results: Dict[str, Any]) -> Dict[str
             "refuted": calculate_verdict_accuracy("REFUTED"),
             "insufficient": calculate_verdict_accuracy("INSUFFICIENT"),
         },
-        "categories": {
-            cat: stats["accuracy"] for cat, stats in categories.items()
-        },
+        "categories": {cat: stats["accuracy"] for cat, stats in categories.items()},
         "confusion_matrix": confusion_matrix,
     }
 
@@ -330,9 +325,7 @@ def test_comprehensive_accuracy_regression(
     }
 
     # Detect regressions
-    regressions = baseline_manager.detect_regressions(
-        baseline, dummy_performance, current_accuracy
-    )
+    regressions = baseline_manager.detect_regressions(baseline, dummy_performance, current_accuracy)
 
     # Filter to only accuracy regressions
     acc_regressions = [r for r in regressions if r.category == "accuracy"]

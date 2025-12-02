@@ -16,14 +16,17 @@ Author: TruthGraph Team
 License: MIT
 """
 
-import os
 import json
+import os
+from dataclasses import asdict, dataclass
 from pathlib import Path
-from dataclasses import dataclass, asdict
-from typing import Optional, Dict, Any
+from typing import Any, Dict, Optional
+
 import httpx
+
 try:
     import yaml
+
     YAML_AVAILABLE = True
 except ImportError:
     YAML_AVAILABLE = False
@@ -31,6 +34,7 @@ except ImportError:
 
 try:
     from dotenv import load_dotenv
+
     DOTENV_AVAILABLE = True
 except ImportError:
     DOTENV_AVAILABLE = False
@@ -63,7 +67,7 @@ class TruthGraphConfig:
     environment: str = "development"
 
     @classmethod
-    def from_env(cls) -> 'TruthGraphConfig':
+    def from_env(cls) -> "TruthGraphConfig":
         """
         Create configuration from environment variables.
 
@@ -79,41 +83,41 @@ class TruthGraphConfig:
             TRUTHGRAPH_ENVIRONMENT: Environment name
         """
         return cls(
-            base_url=os.getenv('TRUTHGRAPH_BASE_URL', 'http://localhost:8000'),
-            timeout=float(os.getenv('TRUTHGRAPH_TIMEOUT', '30.0')),
-            max_retries=int(os.getenv('TRUTHGRAPH_MAX_RETRIES', '3')),
-            max_evidence=int(os.getenv('TRUTHGRAPH_MAX_EVIDENCE', '10')),
-            confidence_threshold=float(os.getenv('TRUTHGRAPH_CONFIDENCE_THRESHOLD', '0.7')),
-            search_mode=os.getenv('TRUTHGRAPH_SEARCH_MODE', 'hybrid'),
-            cache_enabled=os.getenv('TRUTHGRAPH_CACHE_ENABLED', 'false').lower() == 'true',
-            cache_ttl=int(os.getenv('TRUTHGRAPH_CACHE_TTL', '3600')),
-            max_concurrent_requests=int(os.getenv('TRUTHGRAPH_MAX_CONCURRENT', '3')),
-            rate_limit_per_minute=int(os.getenv('TRUTHGRAPH_RATE_LIMIT', '5')),
-            environment=os.getenv('TRUTHGRAPH_ENVIRONMENT', 'development')
+            base_url=os.getenv("TRUTHGRAPH_BASE_URL", "http://localhost:8000"),
+            timeout=float(os.getenv("TRUTHGRAPH_TIMEOUT", "30.0")),
+            max_retries=int(os.getenv("TRUTHGRAPH_MAX_RETRIES", "3")),
+            max_evidence=int(os.getenv("TRUTHGRAPH_MAX_EVIDENCE", "10")),
+            confidence_threshold=float(os.getenv("TRUTHGRAPH_CONFIDENCE_THRESHOLD", "0.7")),
+            search_mode=os.getenv("TRUTHGRAPH_SEARCH_MODE", "hybrid"),
+            cache_enabled=os.getenv("TRUTHGRAPH_CACHE_ENABLED", "false").lower() == "true",
+            cache_ttl=int(os.getenv("TRUTHGRAPH_CACHE_TTL", "3600")),
+            max_concurrent_requests=int(os.getenv("TRUTHGRAPH_MAX_CONCURRENT", "3")),
+            rate_limit_per_minute=int(os.getenv("TRUTHGRAPH_RATE_LIMIT", "5")),
+            environment=os.getenv("TRUTHGRAPH_ENVIRONMENT", "development"),
         )
 
     @classmethod
-    def from_yaml(cls, path: str) -> 'TruthGraphConfig':
+    def from_yaml(cls, path: str) -> "TruthGraphConfig":
         """Load configuration from YAML file."""
         if not YAML_AVAILABLE:
             raise ImportError("PyYAML is required for YAML config. Install: pip install pyyaml")
 
-        with open(path, 'r') as f:
+        with open(path, "r") as f:
             data = yaml.safe_load(f)
 
         # Extract truthgraph section
-        config_data = data.get('truthgraph', data)
+        config_data = data.get("truthgraph", data)
 
         return cls(**config_data)
 
     @classmethod
-    def from_json(cls, path: str) -> 'TruthGraphConfig':
+    def from_json(cls, path: str) -> "TruthGraphConfig":
         """Load configuration from JSON file."""
-        with open(path, 'r') as f:
+        with open(path, "r") as f:
             data = json.load(f)
 
         # Extract truthgraph section
-        config_data = data.get('truthgraph', data)
+        config_data = data.get("truthgraph", data)
 
         return cls(**config_data)
 
@@ -122,16 +126,16 @@ class TruthGraphConfig:
         if not YAML_AVAILABLE:
             raise ImportError("PyYAML is required. Install: pip install pyyaml")
 
-        data = {'truthgraph': asdict(self)}
+        data = {"truthgraph": asdict(self)}
 
-        with open(path, 'w') as f:
+        with open(path, "w") as f:
             yaml.dump(data, f, default_flow_style=False)
 
     def to_json(self, path: str):
         """Save configuration to JSON file."""
-        data = {'truthgraph': asdict(self)}
+        data = {"truthgraph": asdict(self)}
 
-        with open(path, 'w') as f:
+        with open(path, "w") as f:
             json.dump(data, f, indent=2)
 
     def __str__(self) -> str:
@@ -176,16 +180,15 @@ class ConfigurableTruthGraphClient:
         """
         params = {
             "claim": claim,
-            "max_evidence": overrides.get('max_evidence', self.config.max_evidence),
-            "confidence_threshold": overrides.get('confidence_threshold', self.config.confidence_threshold),
-            "search_mode": overrides.get('search_mode', self.config.search_mode)
+            "max_evidence": overrides.get("max_evidence", self.config.max_evidence),
+            "confidence_threshold": overrides.get(
+                "confidence_threshold", self.config.confidence_threshold
+            ),
+            "search_mode": overrides.get("search_mode", self.config.search_mode),
         }
 
         try:
-            response = self.client.post(
-                f"{self.config.base_url}/api/v1/verify",
-                json=params
-            )
+            response = self.client.post(f"{self.config.base_url}/api/v1/verify", json=params)
 
             return response.json() if response.status_code == 200 else None
 
@@ -215,7 +218,7 @@ def example_env_config():
     with ConfigurableTruthGraphClient(config) as client:
         result = client.verify("The Earth is round")
         if result:
-            print(f"\nVerification result:")
+            print("\nVerification result:")
             print(f"  Verdict: {result['verdict']}")
             print(f"  Confidence: {result['confidence']:.2%}")
 
@@ -232,7 +235,7 @@ def example_file_config():
         environment="development",
         max_evidence=15,
         confidence_threshold=0.75,
-        cache_enabled=True
+        cache_enabled=True,
     )
 
     # Save to files
@@ -267,7 +270,7 @@ def example_multi_environment():
         environment="development",
         max_evidence=5,
         confidence_threshold=0.6,
-        cache_enabled=False
+        cache_enabled=False,
     )
 
     # Staging config
@@ -277,7 +280,7 @@ def example_multi_environment():
         max_evidence=10,
         confidence_threshold=0.7,
         cache_enabled=True,
-        cache_ttl=1800
+        cache_ttl=1800,
     )
 
     # Production config
@@ -287,7 +290,7 @@ def example_multi_environment():
         max_evidence=15,
         confidence_threshold=0.75,
         cache_enabled=True,
-        cache_ttl=3600
+        cache_ttl=3600,
     )
 
     # Save all configs
@@ -301,7 +304,7 @@ def example_multi_environment():
         print(f"\nSaved {config.environment} config to {path}")
 
     # Load based on environment
-    env = os.getenv('APP_ENV', 'development')
+    env = os.getenv("APP_ENV", "development")
     config_path = config_dir / f"truthgraph.{env}.json"
 
     if config_path.exists():

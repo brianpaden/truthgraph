@@ -25,10 +25,12 @@ try:
     from scripts.profiling.profile_batch_sizes import BatchSizeProfiler, load_test_data
     from scripts.profiling.profile_memory import MemoryProfiler
     from scripts.profiling.profile_text_lengths import TextLengthProfiler
+
     PROFILING_MODULES_AVAILABLE = True
 except ImportError:
     # If running in Docker, try direct import
     import os
+
     profiling_path = "/app/scripts/profiling"
     if os.path.exists(profiling_path) and profiling_path not in sys.path:
         sys.path.insert(0, profiling_path)
@@ -36,6 +38,7 @@ except ImportError:
         from profile_batch_sizes import BatchSizeProfiler, load_test_data
         from profile_memory import MemoryProfiler
         from profile_text_lengths import TextLengthProfiler
+
         PROFILING_MODULES_AVAILABLE = True
     except ImportError:
         # Skip all tests if profiling modules not available (e.g., in Docker without scripts mount)
@@ -44,7 +47,8 @@ except ImportError:
 from truthgraph.services.ml.embedding_service import EmbeddingService
 
 pytestmark = pytest.mark.skipif(
-    not PROFILING_MODULES_AVAILABLE, reason="profiling modules not available (scripts directory not mounted)"
+    not PROFILING_MODULES_AVAILABLE,
+    reason="profiling modules not available (scripts directory not mounted)",
 )
 
 

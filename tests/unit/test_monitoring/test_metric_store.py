@@ -216,9 +216,7 @@ class TestMetricStoreConcurrency:
                 await store.record_metric(metric_name, float(i))
 
         # Run 10 tasks concurrently, each writing to different metric
-        tasks = [
-            write_metric(f"metric_{task_id}", 20) for task_id in range(10)
-        ]
+        tasks = [write_metric(f"metric_{task_id}", 20) for task_id in range(10)]
         await asyncio.gather(*tasks)
 
         # Should have 10 different metrics
@@ -297,9 +295,7 @@ class TestMetricStoreMemory:
         for metric_id in range(70):
             for entry_id in range(360):
                 await store.record_metric(
-                    f"metric_{metric_id}",
-                    float(entry_id),
-                    labels={"service": "test"}
+                    f"metric_{metric_id}", float(entry_id), labels={"service": "test"}
                 )
 
         usage = await store.get_memory_usage()

@@ -11,7 +11,6 @@ from fastapi.middleware.cors import CORSMiddleware
 from fastapi.responses import JSONResponse
 from slowapi import _rate_limit_exceeded_handler
 from slowapi.errors import RateLimitExceeded
-
 from sqlalchemy import text
 
 from .api.middleware import (
@@ -22,9 +21,9 @@ from .api.middleware import (
 )
 from .api.ml_routes import router as ml_router
 from .api.models import HealthResponse, ServiceStatus
-from .api.rate_limit import create_limiter, get_rate_limit_config
-from .api.routes import router
+from .api.rate_limit import create_limiter
 from .api.route_modules.verification import router as verification_router
+from .api.routes import router
 from .db import Base, engine
 from .logger import setup_logging
 
@@ -59,10 +58,10 @@ async def lifespan(app: FastAPI):
 
     # Start metrics collection (Feature 4.7b)
     try:
-        from truthgraph.monitoring.metrics_collector import get_metrics_collector
         from truthgraph.monitoring.collectors.docker_stats import DockerStatsCollector
-        from truthgraph.monitoring.collectors.worker_stats import WorkerStatsCollector
         from truthgraph.monitoring.collectors.process_stats import ProcessStatsCollector
+        from truthgraph.monitoring.collectors.worker_stats import WorkerStatsCollector
+        from truthgraph.monitoring.metrics_collector import get_metrics_collector
 
         # Initialize metrics collector
         collector = get_metrics_collector()
@@ -210,8 +209,7 @@ import os
 from pathlib import Path
 
 config_path = os.getenv(
-    "RATE_LIMIT_CONFIG",
-    str(Path(__file__).parent / "api" / "rate_limits.yaml")
+    "RATE_LIMIT_CONFIG", str(Path(__file__).parent / "api" / "rate_limits.yaml")
 )
 limiter = create_limiter(
     storage_uri=os.getenv("RATE_LIMIT_STORAGE", "memory://"),

@@ -6,9 +6,8 @@ the verification API, with proper validation and documentation.
 
 from datetime import datetime
 from typing import Annotated, Optional
-from uuid import UUID
 
-from pydantic import BaseModel, ConfigDict, Field, HttpUrl, field_validator
+from pydantic import BaseModel, ConfigDict, Field, field_validator
 
 
 class EvidenceItem(BaseModel):
@@ -26,14 +25,17 @@ class EvidenceItem(BaseModel):
     relevance: Annotated[
         float,
         Field(
-            ge=0.0, le=1.0, description="Relevance score of evidence to claim (0.0-1.0, higher is more relevant)"
+            ge=0.0,
+            le=1.0,
+            description="Relevance score of evidence to claim (0.0-1.0, higher is more relevant)",
         ),
     ]
     url: Annotated[Optional[str], Field(default=None, description="URL to the evidence source")] = (
         None
     )
     publication_date: Annotated[
-        Optional[str], Field(default=None, description="Publication date in ISO format (YYYY-MM-DD)")
+        Optional[str],
+        Field(default=None, description="Publication date in ISO format (YYYY-MM-DD)"),
     ] = None
     nli_label: Annotated[
         Optional[str],
@@ -86,9 +88,7 @@ class EvidenceItem(BaseModel):
         if v is not None:
             v = v.lower()
             if v not in ["entailment", "contradiction", "neutral"]:
-                raise ValueError(
-                    "NLI label must be one of: entailment, contradiction, neutral"
-                )
+                raise ValueError("NLI label must be one of: entailment, contradiction, neutral")
         return v
 
     model_config = ConfigDict(

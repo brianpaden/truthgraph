@@ -9,9 +9,6 @@ Tests verify:
 - Monitoring tracks violations
 """
 
-import time
-from typing import Dict
-
 import pytest
 from fastapi.testclient import TestClient
 
@@ -29,26 +26,26 @@ class TestRateLimitConfig:
         """Test default configuration is loaded."""
         config = RateLimitConfig()
         assert config.config is not None
-        assert 'default' in config.config
-        assert 'endpoints' in config.config
+        assert "default" in config.config
+        assert "endpoints" in config.config
 
     def test_get_limit_exact_match(self):
         """Test getting limit for exact endpoint match."""
         config = RateLimitConfig()
-        limit = config.get_limit('/api/v1/verify')
-        assert limit == '5/minute'
+        limit = config.get_limit("/api/v1/verify")
+        assert limit == "5/minute"
 
     def test_get_limit_pattern_match(self):
         """Test getting limit for parameterized endpoint."""
         config = RateLimitConfig()
-        limit = config.get_limit('/api/v1/verdict/123e4567-e89b-12d3-a456-426614174000')
-        assert limit == '20/minute'
+        limit = config.get_limit("/api/v1/verdict/123e4567-e89b-12d3-a456-426614174000")
+        assert limit == "20/minute"
 
     def test_get_limit_default_fallback(self):
         """Test falling back to default limit for unknown endpoint."""
         config = RateLimitConfig()
-        limit = config.get_limit('/api/v1/unknown')
-        assert limit == '60/minute'
+        limit = config.get_limit("/api/v1/unknown")
+        assert limit == "60/minute"
 
     def test_burst_multiplier(self):
         """Test burst multiplier configuration."""
@@ -63,42 +60,42 @@ class TestRateLimitMonitor:
     def test_record_violation(self):
         """Test recording rate limit violation."""
         monitor = RateLimitMonitor()
-        monitor.record_violation('192.168.1.1', '/api/v1/verify')
+        monitor.record_violation("192.168.1.1", "/api/v1/verify")
 
-        violations = monitor.get_violation_count('192.168.1.1', '/api/v1/verify')
+        violations = monitor.get_violation_count("192.168.1.1", "/api/v1/verify")
         assert violations == 1
 
     def test_record_request(self):
         """Test recording successful request."""
         monitor = RateLimitMonitor()
-        monitor.record_request('192.168.1.1', '/api/v1/embed')
+        monitor.record_request("192.168.1.1", "/api/v1/embed")
 
-        requests = monitor.get_request_count('192.168.1.1', '/api/v1/embed')
+        requests = monitor.get_request_count("192.168.1.1", "/api/v1/embed")
         assert requests == 1
 
     def test_get_stats(self):
         """Test getting overall statistics."""
         monitor = RateLimitMonitor()
-        monitor.record_request('192.168.1.1', '/api/v1/verify')
-        monitor.record_violation('192.168.1.2', '/api/v1/verify')
+        monitor.record_request("192.168.1.1", "/api/v1/verify")
+        monitor.record_violation("192.168.1.2", "/api/v1/verify")
 
         stats = monitor.get_stats()
-        assert 'total_requests' in stats
-        assert 'total_violations' in stats
-        assert 'violation_rate' in stats
-        assert stats['total_requests'] >= 1
-        assert stats['total_violations'] >= 1
+        assert "total_requests" in stats
+        assert "total_violations" in stats
+        assert "violation_rate" in stats
+        assert stats["total_requests"] >= 1
+        assert stats["total_violations"] >= 1
 
     def test_top_violators(self):
         """Test getting top violators."""
         monitor = RateLimitMonitor()
-        monitor.record_violation('192.168.1.1', '/api/v1/verify')
-        monitor.record_violation('192.168.1.1', '/api/v1/verify')
-        monitor.record_violation('192.168.1.2', '/api/v1/verify')
+        monitor.record_violation("192.168.1.1", "/api/v1/verify")
+        monitor.record_violation("192.168.1.1", "/api/v1/verify")
+        monitor.record_violation("192.168.1.2", "/api/v1/verify")
 
         stats = monitor.get_stats()
-        assert 'top_violators' in stats
-        assert len(stats['top_violators']) > 0
+        assert "top_violators" in stats
+        assert len(stats["top_violators"]) > 0
 
 
 class TestRateLimitEndpoints:
@@ -122,17 +119,16 @@ class TestRateLimitEndpoints:
 
         # Check for rate limit headers
         assert "X-RateLimit-Limit" in response.headers or "RateLimit-Limit" in response.headers
-        assert "X-RateLimit-Remaining" in response.headers or "RateLimit-Remaining" in response.headers
+        assert (
+            "X-RateLimit-Remaining" in response.headers or "RateLimit-Remaining" in response.headers
+        )
 
     def test_embed_endpoint_rate_limit(self):
         """Test embed endpoint has 10/minute rate limit."""
         # Note: This test may be skipped in CI if it takes too long
         # or if we're using testclient which may bypass rate limiting
 
-        payload = {
-            "texts": ["test text"],
-            "batch_size": 1
-        }
+        payload = {"texts": ["test text"], "batch_size": 1}
 
         # Make several requests
         responses = []
@@ -148,12 +144,12 @@ class TestRateLimitEndpoints:
         """Test verify endpoint has strictest limit (5/minute)."""
         # Verify should have the strictest limit as it's most expensive
         config = get_rate_limit_config()
-        verify_limit = config.get_limit('/api/v1/verify')
-        embed_limit = config.get_limit('/api/v1/embed')
+        verify_limit = config.get_limit("/api/v1/verify")
+        embed_limit = config.get_limit("/api/v1/embed")
 
         # Extract numbers from limits
-        verify_num = int(verify_limit.split('/')[0])
-        embed_num = int(embed_limit.split('/')[0])
+        verify_num = int(verify_limit.split("/")[0])
+        embed_num = int(embed_limit.split("/")[0])
 
         assert verify_num <= embed_num
 
@@ -176,8 +172,12 @@ class TestRateLimitHeaders:
         response = client.get("/health")
 
         # Check if headers exist (either X- prefixed or standard)
-        limit_header = response.headers.get("X-RateLimit-Limit") or response.headers.get("RateLimit-Limit")
-        remaining_header = response.headers.get("X-RateLimit-Remaining") or response.headers.get("RateLimit-Remaining")
+        limit_header = response.headers.get("X-RateLimit-Limit") or response.headers.get(
+            "RateLimit-Limit"
+        )
+        remaining_header = response.headers.get("X-RateLimit-Remaining") or response.headers.get(
+            "RateLimit-Remaining"
+        )
 
         if limit_header:
             # Should be a number
@@ -211,32 +211,32 @@ class TestRateLimitConfiguration:
         config = RateLimitConfig()
 
         # Check main sections exist
-        assert 'default' in config.config
-        assert 'endpoints' in config.config
+        assert "default" in config.config
+        assert "endpoints" in config.config
 
         # Check specific endpoints are configured
-        endpoints = config.config['endpoints']
-        assert '/api/v1/verify' in endpoints
-        assert '/api/v1/embed' in endpoints
-        assert '/api/v1/search' in endpoints
-        assert '/api/v1/nli' in endpoints
-        assert '/health' in endpoints
+        endpoints = config.config["endpoints"]
+        assert "/api/v1/verify" in endpoints
+        assert "/api/v1/embed" in endpoints
+        assert "/api/v1/search" in endpoints
+        assert "/api/v1/nli" in endpoints
+        assert "/health" in endpoints
 
     def test_all_limits_valid_format(self):
         """Test all configured limits are in valid format."""
         config = RateLimitConfig()
 
         # Check default limit format
-        default = config.config['default']
-        assert '/' in default
-        assert default.endswith('minute') or default.endswith('hour') or default.endswith('second')
+        default = config.config["default"]
+        assert "/" in default
+        assert default.endswith("minute") or default.endswith("hour") or default.endswith("second")
 
         # Check endpoint limits
-        for endpoint, limit in config.config['endpoints'].items():
-            assert '/' in limit
-            number, period = limit.split('/')
+        for endpoint, limit in config.config["endpoints"].items():
+            assert "/" in limit
+            number, period = limit.split("/")
             assert number.isdigit()
-            assert period in ['second', 'minute', 'hour', 'day']
+            assert period in ["second", "minute", "hour", "day"]
 
 
 class TestRateLimitIntegration:
@@ -246,9 +246,9 @@ class TestRateLimitIntegration:
         """Test that different endpoints have different rate limits."""
         config = RateLimitConfig()
 
-        verify_limit = config.get_limit('/api/v1/verify')
-        search_limit = config.get_limit('/api/v1/search')
-        health_limit = config.get_limit('/health')
+        verify_limit = config.get_limit("/api/v1/verify")
+        search_limit = config.get_limit("/api/v1/search")
+        health_limit = config.get_limit("/health")
 
         # All should be different based on computational cost
         limits = [verify_limit, search_limit, health_limit]
@@ -286,35 +286,35 @@ class TestRateLimitEdgeCases:
     def test_invalid_endpoint_uses_default(self):
         """Test invalid endpoint falls back to default limit."""
         config = RateLimitConfig()
-        limit = config.get_limit('/some/random/endpoint')
+        limit = config.get_limit("/some/random/endpoint")
 
-        assert limit == config.config['default']
+        assert limit == config.config["default"]
 
     def test_pattern_matching_with_uuid(self):
         """Test pattern matching works with UUID parameters."""
         config = RateLimitConfig()
 
         # Test with valid UUID
-        limit1 = config.get_limit('/api/v1/verdict/550e8400-e29b-41d4-a716-446655440000')
+        limit1 = config.get_limit("/api/v1/verdict/550e8400-e29b-41d4-a716-446655440000")
         # Test with another UUID
-        limit2 = config.get_limit('/api/v1/verdict/123e4567-e89b-12d3-a456-426614174000')
+        limit2 = config.get_limit("/api/v1/verdict/123e4567-e89b-12d3-a456-426614174000")
 
         # Should return same limit for both
         assert limit1 == limit2
-        assert limit1 == '20/minute'
+        assert limit1 == "20/minute"
 
     def test_monitor_handles_multiple_identifiers(self):
         """Test monitor can track multiple different identifiers."""
         monitor = RateLimitMonitor()
 
-        monitor.record_request('192.168.1.1', '/api/v1/verify')
-        monitor.record_request('192.168.1.2', '/api/v1/verify')
-        monitor.record_request('192.168.1.3', '/api/v1/embed')
+        monitor.record_request("192.168.1.1", "/api/v1/verify")
+        monitor.record_request("192.168.1.2", "/api/v1/verify")
+        monitor.record_request("192.168.1.3", "/api/v1/embed")
 
         # Check each identifier is tracked separately
-        count1 = monitor.get_request_count('192.168.1.1')
-        count2 = monitor.get_request_count('192.168.1.2')
-        count3 = monitor.get_request_count('192.168.1.3')
+        count1 = monitor.get_request_count("192.168.1.1")
+        count2 = monitor.get_request_count("192.168.1.2")
+        count3 = monitor.get_request_count("192.168.1.3")
 
         assert count1 >= 1
         assert count2 >= 1

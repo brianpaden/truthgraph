@@ -25,8 +25,8 @@ from truthgraph.api.schemas.verification import (
 )
 from truthgraph.schemas import Claim
 from truthgraph.services.verification_pipeline_service import (
-    VerificationPipelineService,
     VerdictLabel,
+    VerificationPipelineService,
     get_verification_pipeline_service,
 )
 from truthgraph.validation import ValidationStatus, get_claim_validator
@@ -188,7 +188,9 @@ class VerificationHandler:
                 claim_text=normalized_claim_text,
                 options=request.options or VerificationOptions(),
                 corpus_ids=request.corpus_ids,
-                validation_warnings=validation_result.warnings if validation_result.has_warnings() else None,
+                validation_warnings=validation_result.warnings
+                if validation_result.has_warnings()
+                else None,
             )
         )
 
